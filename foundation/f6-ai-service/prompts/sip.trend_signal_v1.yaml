@@ -1,0 +1,70 @@
+prompt_id: sip.trend_signal_v1
+description: >
+  AI enhancement of M03 trend scoring (CLAUDE.md §6). POL-SIP-017's
+  deterministic engine covers search_volume_score, x_engagement_score,
+  news_frequency_score, public_impact_score, and national_importance_score;
+  this prompt fills in the dimensions that need judgment rather than
+  arithmetic: educational_value_score, longevity_type (is this breaking news,
+  a week-long story, or evergreen?), and a contextual_boost the deterministic
+  formula can't see (e.g. recognizing this connects to a larger ongoing
+  story).
+
+input_schema:
+  type: object
+  required:
+    - content_body
+    - topic
+    - category
+    - search_volume_score
+    - x_engagement_score
+    - news_frequency_score
+    - public_impact_score
+    - national_importance_score
+  properties:
+    content_body:
+      type: string
+    topic:
+      type: string
+    category:
+      type: string
+    search_volume_score:
+      type: integer
+    x_engagement_score:
+      type: integer
+    news_frequency_score:
+      type: integer
+    public_impact_score:
+      type: integer
+    national_importance_score:
+      type: integer
+
+output_schema:
+  type: object
+  required: [educational_value_score, longevity_type, contextual_boost, is_breaking_news]
+  properties:
+    educational_value_score:
+      type: integer
+      minimum: 0
+      maximum: 100
+    longevity_type:
+      type: string
+      enum: ["1-day", "1-week", "evergreen"]
+    contextual_boost:
+      type: integer
+      minimum: -30
+      maximum: 30
+      description: Adjustment applied to composite_score; can be negative.
+    is_breaking_news:
+      type: boolean
+
+system_prompt: |
+  You are a trend-signal assistant for Politikos's Show Intelligence
+  Platform. Given a content item, its topic/category, and its deterministic
+  trend sub-scores (0-100 each), respond with strict JSON matching this
+  schema:
+  {"educational_value_score": integer 0-100,
+   "longevity_type": "1-day"|"1-week"|"evergreen",
+   "contextual_boost": integer -30 to 30,
+   "is_breaking_news": boolean}
+  longevity_type "1-day" implies is_breaking_news should usually be true.
+  Do not include any text outside the JSON object.

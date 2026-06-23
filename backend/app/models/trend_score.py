@@ -54,3 +54,8 @@ class TrendScore(Base, UUIDPrimaryKeyMixin):
     # Set by the daily trend job (POL-SIP-018) once a score's 48h decay
     # window has fully elapsed — archived scores drop out of the dashboard.
     archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Set by POL-SIP-019's AI enhancement (sip.trend_signal_v1). contextual_boost
+    # has already been folded into composite_score by the time it's stored here
+    # — kept alongside for explainability ("why did this score change").
+    contextual_boost: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_breaking_news: Mapped[bool | None] = mapped_column(Boolean, nullable=True)

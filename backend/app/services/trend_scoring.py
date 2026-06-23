@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,6 +40,10 @@ _NON_POLITICAL_SCORE = 20
 
 def _clamp(value: float, lo: int = 0, hi: int = 100) -> int:
     return max(lo, min(hi, round(value)))
+
+
+async def get_trend_score(db: AsyncSession, item_id: UUID) -> TrendScore | None:
+    return await db.scalar(select(TrendScore).where(TrendScore.item_id == item_id))
 
 
 async def _count_items_with_topic(
@@ -127,7 +132,7 @@ async def score_content_item(
         national_importance=national_importance,
     )
 
-    score = await db.scalar(select(TrendScore).where(TrendScore.item_id == content_item.id))
+    score = await get_trend_score(db, content_item.id)
     if score is None:
         score = TrendScore(item_id=content_item.id)
         db.add(score)
