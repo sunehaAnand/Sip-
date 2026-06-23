@@ -19,5 +19,45 @@ services:
       timeout: 5s
       retries: 10
 
+  sip-redis:
+    image: redis:7-alpine
+    container_name: sip-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  sip-celery-worker:
+    build: .
+    container_name: sip-celery-worker
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    environment:
+      SIP_DATABASE_URL: postgresql+asyncpg://sip:sip@sip-db:5432/sip
+      SIP_REDIS_URL: redis://sip-redis:6379/0
+    depends_on:
+      sip-db:
+        condition: service_healthy
+      sip-redis:
+        condition: service_healthy
+
+  sip-celery-beat:
+    build: .
+    container_name: sip-celery-beat
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    environment:
+      SIP_DATABASE_URL: postgresql+asyncpg://sip:sip@sip-db:5432/sip
+      SIP_REDIS_URL: redis://sip-redis:6379/0
+    depends_on:
+      sip-db:
+        condition: service_healthy
+      sip-redis:
+        condition: service_healthy
+
 volumes:
   sip-db-data:

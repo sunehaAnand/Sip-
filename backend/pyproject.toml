@@ -19,6 +19,7 @@ dependencies = [
     "feedparser>=6.0",
     "pyyaml>=6.0",
     "prometheus-client>=0.20",
+    "celery[redis]>=5.4",
 ]
 
 [project.optional-dependencies]

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     # F9 Observability
     otel_exporter_otlp_endpoint: str = "http://otel-collector:4317"
 
+    # Celery broker/result backend. Like Postgres, Redis only ever runs via
+    # the docker-compose "sip-redis" service.
+    redis_url: str = "redis://localhost:6379/0"
+
     # External: X (Twitter) API v2
     x_api_base_url: str = "https://api.x.com/2"
     x_api_bearer_token: str = ""

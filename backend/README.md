@@ -4,17 +4,17 @@ FastAPI service for the Show Intelligence Platform. See `/CLAUDE.md` for the ful
 
 ## Local development
 
-The database **only** ever runs via Docker Compose — never install Postgres natively for this project.
+The database and broker **only** ever run via Docker Compose — never install Postgres or Redis natively for this project.
 
 ```bash
 cp .env.example .env          # fill in API keys as needed
-docker compose up -d          # starts sip-db on localhost:5434
+docker compose up -d          # starts sip-db (5434), sip-redis (6379), celery worker + beat
 pip install -e ".[dev]"
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-Run `docker compose down` when you're done; the named volume `sip-db-data` persists data across restarts.
+`sip-celery-beat` schedules `generate_daily_intelligence_report` daily at 7am Asia/Kolkata; `sip-celery-worker` executes it. Run `docker compose down` when you're done; the named volume `sip-db-data` persists data across restarts (`docker compose down -v` to wipe it).
 
 ## Tests
 
