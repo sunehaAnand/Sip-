@@ -1,0 +1,23 @@
+services:
+  sip-db:
+    image: postgres:16-alpine
+    container_name: sip-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sip
+      POSTGRES_PASSWORD: sip
+      POSTGRES_DB: sip
+    ports:
+      # 5432 is occupied by a native postgres.exe service on dev machines;
+      # SIP's Docker-only DB is mapped to 5434 on the host to avoid the clash.
+      - "5434:5432"
+    volumes:
+      - sip-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sip -d sip"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sip-db-data:
