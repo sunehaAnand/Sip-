@@ -27,5 +27,11 @@ class Settings(BaseSettings):
     news_api_base_url: str = "https://newsapi.org/v2"
     news_api_key: str = ""
 
+    # F6 AI Service Layer (SIP-owned, backed by Anthropic Claude)
+    anthropic_api_key: str = ""
+    anthropic_base_url: str = "https://api.anthropic.com"
+    ai_model: str = "claude-sonnet-4-6"
+    ai_max_tokens: int = 1024
+
 
 settings = Settings()

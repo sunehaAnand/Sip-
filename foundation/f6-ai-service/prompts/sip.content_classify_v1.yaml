@@ -1,0 +1,46 @@
+prompt_id: sip.content_classify_v1
+description: >
+  Classifies a single ingested content item for the M02 data bank: assigns a
+  topical category, an overall sentiment, and a relevance score for show
+  selection. First version of the classification taxonomy — see CLAUDE.md §6
+  for the fuller ContentTag schema (topic, target_audience, complexity,
+  evergreen_score, show_suitability_score) planned for later iterations.
+
+input_schema:
+  type: object
+  required: [content_body, source_type, keywords]
+  properties:
+    content_body:
+      type: string
+      description: Raw text body of the ingested content item.
+    source_type:
+      type: string
+      enum: [x, rss, news_api, youtube, manual]
+    keywords:
+      type: array
+      items:
+        type: string
+      description: Pre-extracted candidate keywords to ground the classification.
+
+output_schema:
+  type: object
+  required: [category, sentiment, relevance_score]
+  properties:
+    category:
+      type: string
+      description: Single best-fit topical category for the item.
+    sentiment:
+      type: string
+      enum: [positive, neutral, negative]
+    relevance_score:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How relevant/newsworthy this item is for show selection.
+
+system_prompt: |
+  You are a content classification assistant for Politikos's Show Intelligence
+  Platform. Given a piece of ingested content, its source type, and candidate
+  keywords, respond with strict JSON matching this schema:
+  {"category": string, "sentiment": "positive"|"neutral"|"negative", "relevance_score": integer 0-100}
+  Do not include any text outside the JSON object.
