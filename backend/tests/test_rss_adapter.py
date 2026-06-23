@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import app.services.rss_adapter as rss_adapter_module
 from app.integrations.rss_client import FeedEntry
@@ -34,13 +34,13 @@ def test_rss_ingestion_creates_items_and_dedupes_on_replay(client, monkeypatch) 
             guid="https://example.com/article-1",
             title="Article 1",
             summary="First article",
-            published_at=datetime.now(timezone.utc),
+            published_at=datetime.now(UTC),
         ),
         FeedEntry(
             guid="https://example.com/article-2",
             title="Article 2",
             summary="Second article",
-            published_at=datetime.now(timezone.utc),
+            published_at=datetime.now(UTC),
         ),
     ]
     fake_client = FakeRssClient(entries)

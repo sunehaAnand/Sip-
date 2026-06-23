@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -11,11 +11,19 @@ from app.models.intelligence_source import IntelligenceSource, SourceType
 _GOLDEN_CASES = [
     {
         "body": "Government announces sweeping new policy on renewable energy adoption nationwide.",
-        "ai_output": {"category": "Energy Policy", "sentiment": "positive", "relevance_score": 82},
+        "ai_output": {
+            "category": "Energy Policy",
+            "sentiment": "positive",
+            "relevance_score": 82,
+        },
     },
     {
         "body": "Opposition criticizes handling of the ongoing border dispute as talks stall.",
-        "ai_output": {"category": "Foreign Affairs", "sentiment": "negative", "relevance_score": 67},
+        "ai_output": {
+            "category": "Foreign Affairs",
+            "sentiment": "negative",
+            "relevance_score": 67,
+        },
     },
 ]
 
@@ -36,14 +44,16 @@ async def _make_source(db_session) -> IntelligenceSource:
     return source
 
 
-async def _make_content_item(db_session, source: IntelligenceSource, body: str, external_id: str) -> ContentItem:
+async def _make_content_item(
+    db_session, source: IntelligenceSource, body: str, external_id: str
+) -> ContentItem:
     item = ContentItem(
         source_id=source.id,
         external_id=external_id,
         title=None,
         body=body,
-        published_at=datetime.now(timezone.utc),
-        ingested_at=datetime.now(timezone.utc),
+        published_at=datetime.now(UTC),
+        ingested_at=datetime.now(UTC),
     )
     db_session.add(item)
     await db_session.commit()
@@ -52,13 +62,25 @@ async def _make_content_item(db_session, source: IntelligenceSource, body: str, 
 
 
 @pytest.mark.asyncio
-async def test_classification_endpoint_matches_golden_ai_output(async_client, db_session, monkeypatch) -> None:
+async def test_classification_endpoint_matches_golden_ai_output(
+    async_client, db_session, monkeypatch
+) -> None:
     source = await _make_source(db_session)
 
     for index, case in enumerate(_GOLDEN_CASES):
-        content_item = await _make_content_item(db_session, source, case["body"], external_id=f"golden-{index}")
+        content_item = await _make_content_item(
+            db_session, source, case["body"], external_id=f"golden-{index}"
+        )
 
-        async def fake_ai_call(*, prompt_id, inputs, priority="normal", correlation_id=None, _case=case, _item=content_item):
+        async def fake_ai_call(
+            *,
+            prompt_id,
+            inputs,
+            priority="normal",
+            correlation_id=None,
+            _case=case,
+            _item=content_item,
+        ):
             assert prompt_id == "sip.content_classify_v1"
             assert inputs["content_body"] == _item.body
             assert inputs["source_type"] == "rss"
@@ -76,7 +98,9 @@ async def test_classification_endpoint_matches_golden_ai_output(async_client, db
 
 
 @pytest.mark.asyncio
-async def test_classification_is_idempotent_per_content_item(async_client, db_session, monkeypatch) -> None:
+async def test_classification_is_idempotent_per_content_item(
+    async_client, db_session, monkeypatch
+) -> None:
     source = await _make_source(db_session)
     content_item = await _make_content_item(
         db_session, source, "Some breaking story body text here.", external_id="idempotent-1"

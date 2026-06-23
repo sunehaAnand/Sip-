@@ -2,7 +2,8 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
 from fastapi import HTTPException
-from jose import jwk, jwt as jose_jwt
+from jose import jwk
+from jose import jwt as jose_jwt
 
 import app.integrations.f1_sso as f1_sso_module
 from app.core.config import settings

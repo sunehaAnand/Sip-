@@ -7,8 +7,9 @@ class Settings(BaseSettings):
     app_name: str = "sip-backend"
     environment: str = "local"
 
-    # Postgres always runs as the "sip-db" service in docker-compose.yml.
-    # Host app connects via the port mapped to localhost; never point this at a local Postgres install.
+    # Postgres always runs as the "sip-db" service in docker-compose.yml. Host
+    # app connects via the port mapped to localhost; never point this at a
+    # local Postgres install.
     database_url: str = "postgresql+asyncpg://sip:sip@localhost:5434/sip"
     db_schema: str = "sip"
 

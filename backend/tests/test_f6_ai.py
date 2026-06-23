@@ -39,7 +39,8 @@ class _FakeAsyncClient:
 
 @pytest.mark.asyncio
 async def test_ai_call_rejects_malformed_output(monkeypatch) -> None:
-    malformed = json.dumps({"category": "Politics", "sentiment": "neutral"})  # missing relevance_score
+    # missing relevance_score
+    malformed = json.dumps({"category": "Politics", "sentiment": "neutral"})
     monkeypatch.setattr(
         f6_ai_module.httpx,
         "AsyncClient",

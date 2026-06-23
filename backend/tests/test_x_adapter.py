@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import app.services.x_adapter as x_adapter_module
 from app.integrations.x_api import Tweet
@@ -30,8 +30,8 @@ def test_x_ingestion_creates_items_and_dedupes_on_replay(client, monkeypatch) ->
     source_id = create_resp.json()["id"]
 
     tweets = [
-        Tweet(id="1", text="first tweet", created_at=datetime.now(timezone.utc)),
-        Tweet(id="2", text="second tweet", created_at=datetime.now(timezone.utc)),
+        Tweet(id="1", text="first tweet", created_at=datetime.now(UTC)),
+        Tweet(id="2", text="second tweet", created_at=datetime.now(UTC)),
     ]
     fake_client = FakeXApiClient(tweets)
     monkeypatch.setattr(x_adapter_module, "XApiClient", lambda: fake_client)

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base, UUIDPrimaryKeyMixin
 
 
-class SourceType(str, enum.Enum):
+class SourceType(enum.StrEnum):
     X = "x"
     RSS = "rss"
     NEWS_API = "news_api"

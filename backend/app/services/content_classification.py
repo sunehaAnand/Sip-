@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,7 +36,7 @@ async def classify_content_item(
             ContentClassification.content_item_id == content_item.id
         )
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if classification is None:
         classification = ContentClassification(content_item_id=content_item.id)
         db.add(classification)

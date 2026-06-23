@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import app.services.news_api_adapter as news_api_adapter_module
 from app.integrations.news_api import NewsArticle
@@ -34,13 +34,13 @@ def test_news_api_ingestion_creates_items_and_dedupes_on_replay(client, monkeypa
             url="https://example.com/news-1",
             title="News 1",
             description="First news item",
-            published_at=datetime.now(timezone.utc),
+            published_at=datetime.now(UTC),
         ),
         NewsArticle(
             url="https://example.com/news-2",
             title="News 2",
             description="Second news item",
-            published_at=datetime.now(timezone.utc),
+            published_at=datetime.now(UTC),
         ),
     ]
     fake_client = FakeNewsApiClient(articles)

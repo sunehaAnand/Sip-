@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base, UUIDPrimaryKeyMixin
 
 
-class FactCheckStatus(str, enum.Enum):
+class FactCheckStatus(enum.StrEnum):
     PENDING = "pending"
     VERIFIED = "verified"
     FLAGGED = "flagged"

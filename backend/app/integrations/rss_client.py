@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from time import struct_time
 
 import feedparser
@@ -16,8 +16,8 @@ class FeedEntry:
 
 def _to_datetime(parsed: struct_time | None) -> datetime:
     if parsed is None:
-        return datetime.now(timezone.utc)
-    return datetime(*parsed[:6], tzinfo=timezone.utc)
+        return datetime.now(UTC)
+    return datetime(*parsed[:6], tzinfo=UTC)
 
 
 class RssClient:

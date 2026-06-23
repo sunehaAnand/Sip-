@@ -1,5 +1,5 @@
 import json
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ class AIResponseValidationError(Exception):
     pass
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_prompt(prompt_id: str) -> dict[str, Any]:
     path = _PROMPTS_DIR / f"{prompt_id}.yaml"
     if not path.exists():
@@ -28,7 +28,9 @@ def load_prompt(prompt_id: str) -> dict[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def _validate_against_schema(payload: dict[str, Any], schema: dict[str, Any], *, label: str) -> None:
+def _validate_against_schema(
+    payload: dict[str, Any], schema: dict[str, Any], *, label: str
+) -> None:
     required = schema.get("required", [])
     missing = [field for field in required if field not in payload]
     if missing:
@@ -41,7 +43,9 @@ def _validate_against_schema(payload: dict[str, Any], schema: dict[str, Any], *,
             continue
         enum = spec.get("enum")
         if enum is not None and value not in enum:
-            raise AIResponseValidationError(f"{label} field '{field}' value {value!r} not in {enum}")
+            raise AIResponseValidationError(
+                f"{label} field '{field}' value {value!r} not in {enum}"
+            )
 
 
 async def ai_call(
