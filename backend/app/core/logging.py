@@ -1,7 +1,19 @@
 import json
 import logging
 import sys
+from contextvars import ContextVar
 from datetime import UTC, datetime
+
+# Set by the correlation-id middleware for the duration of a request so every
+# log call in that request — not just ones that remember to pass extra= —
+# gets tagged automatically.
+correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
+
+
+class CorrelationIdFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.correlation_id = correlation_id_var.get()
+        return True
 
 
 class JsonFormatter(logging.Formatter):
@@ -23,6 +35,7 @@ class JsonFormatter(logging.Formatter):
 def configure_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
+    handler.addFilter(CorrelationIdFilter())
 
     root = logging.getLogger()
     root.handlers = [handler]
