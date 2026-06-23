@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -51,3 +51,6 @@ class TrendScore(Base, UUIDPrimaryKeyMixin):
     )
     composite_score: Mapped[int] = mapped_column(Integer, nullable=False)
     scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Set by the daily trend job (POL-SIP-018) once a score's 48h decay
+    # window has fully elapsed — archived scores drop out of the dashboard.
+    archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
