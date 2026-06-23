@@ -23,5 +23,9 @@ class Settings(BaseSettings):
     x_api_base_url: str = "https://api.x.com/2"
     x_api_bearer_token: str = ""
 
+    # External: NewsAPI
+    news_api_base_url: str = "https://newsapi.org/v2"
+    news_api_key: str = ""
+
 
 settings = Settings()
