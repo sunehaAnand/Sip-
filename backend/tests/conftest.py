@@ -33,6 +33,10 @@ async def db_session():
     async with AsyncSessionLocal() as session:
         yield session
         await session.commit()
+    # Each test function gets its own event loop under pytest-asyncio's
+    # default function scope; pooled asyncpg connections from this loop
+    # must not be reused once it closes.
+    await engine.dispose()
 
 
 @pytest_asyncio.fixture
