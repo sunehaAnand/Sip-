@@ -3,6 +3,7 @@ from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.intelligence_source import IntelligenceSource, SourceType
+from app.models.trend_score import LongevityType, TrendScore
 
 __all__ = [
     "ContentClassification",
@@ -11,6 +12,8 @@ __all__ = [
     "DailyIntelligenceReport",
     "FactCheckStatus",
     "IntelligenceSource",
+    "LongevityType",
     "Sentiment",
     "SourceType",
+    "TrendScore",
 ]

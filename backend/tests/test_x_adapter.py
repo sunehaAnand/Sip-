@@ -1,7 +1,11 @@
 from datetime import UTC, datetime
 
+import pytest
+from sqlalchemy import select
+
 import app.services.x_adapter as x_adapter_module
 from app.integrations.x_api import Tweet
+from app.models.content_item import ContentItem
 
 
 class FakeXApiClient:
@@ -58,3 +62,36 @@ def test_x_ingestion_rejects_non_x_source(client) -> None:
 def test_x_ingestion_missing_source_returns_404(client) -> None:
     resp = client.post("/api/v1/ingestion/x/00000000-0000-0000-0000-000000000000")
     assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_x_ingestion_propagates_engagement_count(
+    async_client, db_session, monkeypatch
+) -> None:
+    create_resp = await async_client.post(
+        "/api/v1/intelligence-sources",
+        json={
+            "name": "Engagement Test Source",
+            "type": "x",
+            "url": "from:politikos",
+            "language": "en",
+            "region": "national",
+            "reliability_grade": "A",
+            "active": True,
+        },
+    )
+    source_id = create_resp.json()["id"]
+
+    tweet = Tweet(
+        id="engaged-1", text="viral tweet", created_at=datetime.now(UTC), engagement_count=42
+    )
+    monkeypatch.setattr(x_adapter_module, "XApiClient", lambda: FakeXApiClient([tweet]))
+
+    ingest_resp = await async_client.post(f"/api/v1/ingestion/x/{source_id}")
+    assert ingest_resp.status_code == 200
+
+    item = await db_session.scalar(
+        select(ContentItem).where(ContentItem.external_id == "engaged-1")
+    )
+    assert item is not None
+    assert item.engagement_count == 42

@@ -11,6 +11,7 @@ class Tweet:
     id: str
     text: str
     created_at: datetime
+    engagement_count: int = 0
 
 
 class XApiClient:
@@ -27,14 +28,26 @@ class XApiClient:
                 params={
                     "query": query,
                     "max_results": max_results,
-                    "tweet.fields": "created_at",
+                    "tweet.fields": "created_at,public_metrics",
                 },
                 headers={"Authorization": f"Bearer {self._bearer_token}"},
             )
             response.raise_for_status()
             payload = response.json()
 
-        return [
-            Tweet(id=t["id"], text=t["text"], created_at=datetime.fromisoformat(t["created_at"]))
-            for t in payload.get("data", [])
-        ]
+        tweets = []
+        for t in payload.get("data", []):
+            metrics = t.get("public_metrics", {})
+            engagement_count = sum(
+                metrics.get(field, 0)
+                for field in ("like_count", "retweet_count", "reply_count", "quote_count")
+            )
+            tweets.append(
+                Tweet(
+                    id=t["id"],
+                    text=t["text"],
+                    created_at=datetime.fromisoformat(t["created_at"]),
+                    engagement_count=engagement_count,
+                )
+            )
+        return tweets

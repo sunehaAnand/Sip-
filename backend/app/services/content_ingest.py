@@ -14,6 +14,7 @@ class NormalizedItem:
     body: str
     published_at: datetime
     title: str | None = None
+    engagement_count: int = 0
 
 
 async def upsert_items(
@@ -40,6 +41,7 @@ async def upsert_items(
                     "published_at": item.published_at,
                     "ingested_at": now,
                     "fact_check_status": "pending",
+                    "engagement_count": item.engagement_count,
                 }
                 for item in items
             ]

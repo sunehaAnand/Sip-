@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -41,3 +41,6 @@ class ContentItem(Base, UUIDPrimaryKeyMixin):
         nullable=False,
         default=FactCheckStatus.PENDING,
     )
+    # Sum of likes/retweets/replies/quotes — only populated for X-sourced
+    # items (the only adapter with engagement data); 0 for RSS/NewsAPI/manual.
+    engagement_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

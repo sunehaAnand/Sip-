@@ -22,7 +22,12 @@ async def run_x_ingest(
     tweets = await client.search_recent(source.url)
 
     items = [
-        NormalizedItem(external_id=tweet.id, body=tweet.text, published_at=tweet.created_at)
+        NormalizedItem(
+            external_id=tweet.id,
+            body=tweet.text,
+            published_at=tweet.created_at,
+            engagement_count=tweet.engagement_count,
+        )
         for tweet in tweets
     ]
     return await upsert_items(db, source, items)
