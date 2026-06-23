@@ -13,8 +13,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://sip:sip@localhost:5434/sip"
     db_schema: str = "sip"
 
-    # F1 SSO (Keycloak OIDC)
-    keycloak_issuer: str = "http://keycloak:8080/realms/politikos"
+    # F1 SSO (Keycloak OIDC). Keycloak only ever runs via the docker-compose
+    # "sip-keycloak" service; host app connects via localhost like Postgres/Redis.
+    keycloak_issuer: str = "http://localhost:8080/realms/politikos"
     keycloak_audience: str = "sip-backend"
 
     # F9 Observability

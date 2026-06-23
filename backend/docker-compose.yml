@@ -19,6 +19,19 @@ services:
       timeout: 5s
       retries: 10
 
+  sip-keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: sip-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../foundation/f1-sso/sip-realm-export.json:/opt/keycloak/data/import/sip-realm-export.json:ro
+
   sip-redis:
     image: redis:7-alpine
     container_name: sip-redis

@@ -1,0 +1,80 @@
+{
+  "realm": "politikos",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "platform_admin", "description": "Full access to all 14 SIP modules" },
+      { "name": "content_lead", "description": "M01-M06: intelligence, trends, show brief, approval stage 1" },
+      { "name": "research_lead", "description": "M01-M02, M07: data bank, fact-check, research enhancement" },
+      { "name": "executive_producer", "description": "M06-M10: editorial approval, pre-production, broadcast sign-off" },
+      { "name": "production_manager", "description": "M07-M09: pre-production, production, post-production" },
+      { "name": "legal_team", "description": "M10: broadcast legal gate only" },
+      { "name": "distribution_lead", "description": "M11-M12: publishing engine and posting decisions" },
+      { "name": "analytics_lead", "description": "M13: performance analytics and dashboard" },
+      { "name": "editor", "description": "M09: post-production edit pipeline" },
+      { "name": "anchor", "description": "M07-M08: script review and shoot day" },
+      { "name": "guest_manager", "description": "M07: guest profile system" },
+      { "name": "trainer", "description": "M14: SOP and training module" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sip-backend",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "sip-backend-dev-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "audience-sip-backend",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "sip-backend",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "test-platform-admin",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "PlatformAdmin",
+      "email": "platform-admin@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["platform_admin"]
+    },
+    {
+      "username": "test-content-lead",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "ContentLead",
+      "email": "content-lead@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["content_lead"]
+    },
+    {
+      "username": "test-legal-team",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "LegalTeam",
+      "email": "legal-team@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["legal_team"]
+    }
+  ]
+}
