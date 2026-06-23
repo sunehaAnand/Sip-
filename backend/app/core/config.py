@@ -19,5 +19,9 @@ class Settings(BaseSettings):
     # F9 Observability
     otel_exporter_otlp_endpoint: str = "http://otel-collector:4317"
 
+    # External: X (Twitter) API v2
+    x_api_base_url: str = "https://api.x.com/2"
+    x_api_bearer_token: str = ""
+
 
 settings = Settings()
