@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.v1.health import router as health_router
+from app.api.v1.intelligence_sources import router as intelligence_sources_router
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.integrations.f9_observability import configure_observability
@@ -12,3 +13,4 @@ app = FastAPI(title=settings.app_name)
 configure_observability(app)
 
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(intelligence_sources_router, prefix="/api/v1")
