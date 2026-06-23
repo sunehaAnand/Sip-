@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import require_roles
 from app.db.session import get_db
+from app.integrations.f1_sso import KeycloakUser
+from app.integrations.f5_audit import write_audit_log
 from app.schemas.content_classification import ContentClassificationRead
 from app.schemas.content_item import ContentItemRead, ContentItemSearchResponse
 from app.services import content_item as content_item_service
@@ -75,7 +77,7 @@ async def trigger_content_classification(
     content_item_id: UUID,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_classify),
+    current_user: KeycloakUser = Depends(_can_classify),
 ) -> ContentClassificationRead:
     content_item = await content_item_service.get_content_item(db, content_item_id)
     if content_item is None:
@@ -92,4 +94,13 @@ async def trigger_content_classification(
     classification = await classify_content_item(
         db, content_item, source.type, correlation_id=correlation_id
     )
-    return ContentClassificationRead.model_validate(classification)
+    result = ContentClassificationRead.model_validate(classification)
+    await write_audit_log(
+        db,
+        actor_sub=current_user.sub,
+        action="content_item.classified",
+        entity_type="ContentItem",
+        entity_id=content_item.id,
+        after=result.model_dump(mode="json"),
+    )
+    return result
