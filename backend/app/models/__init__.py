@@ -5,6 +5,7 @@ from app.models.crew_assignment import CrewAssignment, CrewRole
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.equipment_booking import EquipmentBooking
 from app.models.equipment_item import EquipmentItem, EquipmentStatus, EquipmentType
+from app.models.go_no_go_check import GoNoGoCheck, GoNoGoItem, GoNoGoStatus
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.guest_question import GuestQuestion, QuestionCategory
 from app.models.intelligence_source import IntelligenceSource, SourceType
@@ -30,6 +31,9 @@ __all__ = [
     "EquipmentStatus",
     "EquipmentType",
     "FactCheckStatus",
+    "GoNoGoCheck",
+    "GoNoGoItem",
+    "GoNoGoStatus",
     "GuestProfile",
     "GuestQuestion",
     "IntelligenceSource",
