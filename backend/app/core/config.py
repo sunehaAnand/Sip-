@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     whatsapp_template_id_stage_submitted: str = ""
     whatsapp_template_id_stage_approved: str = ""
     whatsapp_template_id_stage_rejected: str = ""
+    whatsapp_template_id_crew_assigned: str = ""
+    whatsapp_template_id_guest_confirmation_requested: str = ""
+    whatsapp_template_id_script_ready: str = ""
     # role -> contact directory. No real user/contact directory exists yet
     # (Keycloak issues tokens but we don't query its admin API for role
     # membership or contact info) — this static config is the stand-in until

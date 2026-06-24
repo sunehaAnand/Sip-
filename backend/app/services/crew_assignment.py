@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.crew_assignment import CrewAssignment
 from app.schemas.crew_assignment import CrewAssignmentCreate, CrewAssignmentUpdate
+from app.services import preproduction_notifications
 
 
 class CrewConflictError(Exception):
@@ -73,6 +74,8 @@ async def create_crew_assignment(
     db.add(assignment)
     await db.flush()
     await db.refresh(assignment)
+
+    await preproduction_notifications.notify_crew_assigned(assignment)
     return assignment
 
 

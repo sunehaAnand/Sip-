@@ -27,6 +27,11 @@ class GuestProfile(Base, UUIDPrimaryKeyMixin):
     title: Mapped[str] = mapped_column(String, nullable=False)
     domain_expertise: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False)
     social_presence: Mapped[str] = mapped_column(String, nullable=False)
+    # Added in POL-SIP-038: notifying a guest (confirmation requests) needs
+    # somewhere to actually send to — social_presence is descriptive text,
+    # not a contact channel. Nullable since existing profiles predate this.
+    email: Mapped[str | None] = mapped_column(String, nullable=True)
+    whatsapp_phone: Mapped[str | None] = mapped_column(String, nullable=True)
     previous_appearances: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     on_camera_comfort: Mapped[OnCameraComfort] = mapped_column(
         Enum(

@@ -7,7 +7,9 @@ from app.core.security import require_roles
 from app.db.session import get_db
 from app.integrations.f1_sso import KeycloakUser
 from app.integrations.f5_audit import write_audit_log
+from app.models.script import ScriptStage
 from app.schemas.script import ScriptAdvanceRequest, ScriptCreateRequest, ScriptRead
+from app.services import preproduction_notifications
 from app.services import script as service
 from app.services import show_brief as show_brief_service
 
@@ -73,7 +75,7 @@ async def advance_or_revise_script(
     db: AsyncSession = Depends(get_db),
     current_user: KeycloakUser = Depends(_can_write),
 ) -> ScriptRead:
-    await _get_brief_or_404(db, brief_id)
+    brief = await _get_brief_or_404(db, brief_id)
     existing = await _get_latest_or_404(db, brief_id)
     before = ScriptRead.model_validate(existing).model_dump(mode="json")
 
@@ -99,6 +101,11 @@ async def advance_or_revise_script(
         before=before,
         after=result.model_dump(mode="json"),
     )
+
+    # Notify on the transition into final, not on every revision while
+    # already there.
+    if new_script.stage is ScriptStage.FINAL and existing.stage is not ScriptStage.FINAL:
+        await preproduction_notifications.notify_script_ready(brief)
     return result
 
 
