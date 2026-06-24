@@ -51,6 +51,11 @@ async def test_recommend_guests_raises_when_none_available(db_session) -> None:
 
 @pytest.mark.asyncio
 async def test_recommend_guests_returns_ranked_real_guests(db_session, monkeypatch) -> None:
+    # No test-scoping field on this table — force a clean slate before
+    # asserting an exact count, same reasoning as the test above.
+    await db_session.execute(GuestProfile.__table__.delete())
+    await db_session.commit()
+
     guest_a = await _make_guest(db_session, name="Dr. Asha Rao")
     guest_b = await _make_guest(db_session, name="Mr. Vikram Singh", title="Policy Analyst")
     await db_session.commit()

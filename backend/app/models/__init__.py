@@ -3,6 +3,7 @@ from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.guest_profile import GuestProfile, OnCameraComfort
+from app.models.guest_question import GuestQuestion, QuestionCategory
 from app.models.intelligence_source import IntelligenceSource, SourceType
 from app.models.research_doc import ResearchDoc
 from app.models.script import Script, ScriptStage
@@ -21,9 +22,11 @@ __all__ = [
     "DailyIntelligenceReport",
     "FactCheckStatus",
     "GuestProfile",
+    "GuestQuestion",
     "IntelligenceSource",
     "LongevityType",
     "OnCameraComfort",
+    "QuestionCategory",
     "ResearchDoc",
     "Script",
     "ScriptStage",
