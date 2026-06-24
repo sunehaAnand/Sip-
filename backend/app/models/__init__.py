@@ -1,6 +1,7 @@
 from app.models.content_classification import ContentClassification, Sentiment
 from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
+from app.models.crew_assignment import CrewAssignment, CrewRole
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.guest_question import GuestQuestion, QuestionCategory
@@ -19,6 +20,8 @@ __all__ = [
     "ContentClassification",
     "ContentItem",
     "ContentTag",
+    "CrewAssignment",
+    "CrewRole",
     "DailyIntelligenceReport",
     "FactCheckStatus",
     "GuestProfile",
