@@ -1,0 +1,102 @@
+prompt_id: sip.brief_generate_v1
+description: >
+  M05 AI show brief generation (CLAUDE.md §6): drafts the 5-question brief
+  engine (why_selected, why_now, why_important, what_impact, what_awareness),
+  an audience profile, a title, and a per-episode segment outline, given a
+  content topic, its current trend composite score, the chosen show format,
+  and a human-supplied angle. The human provides the angle — this prompt
+  doesn't invent one — and reviews/edits the draft before it's saved as a
+  real ShowBrief (POL-SIP-025).
+
+input_schema:
+  type: object
+  required: [topic, category, content_body, trend_composite_score, format, angle]
+  properties:
+    topic:
+      type: string
+    category:
+      type: string
+    content_body:
+      type: string
+    trend_composite_score:
+      type: integer
+      minimum: 0
+      maximum: 100
+    format:
+      type: object
+      required: [name, format_type, purpose, best_for]
+      properties:
+        name:
+          type: string
+        format_type:
+          type: string
+        purpose:
+          type: string
+        best_for:
+          type: string
+        ideal_duration_min:
+          type: integer
+        ideal_duration_max:
+          type: integer
+    angle:
+      type: string
+      description: Human-supplied take on the topic; the model drafts around it.
+
+output_schema:
+  type: object
+  required:
+    - title
+    - why_selected
+    - why_now
+    - why_important
+    - what_impact
+    - what_awareness
+    - audience_profile
+    - segments
+    - confidence
+  properties:
+    title:
+      type: string
+    why_selected:
+      type: string
+    why_now:
+      type: string
+    why_important:
+      type: string
+    what_impact:
+      type: string
+    what_awareness:
+      type: string
+    audience_profile:
+      type: string
+    segments:
+      type: array
+      items:
+        type: object
+        required: [name, duration_min, description]
+        properties:
+          name:
+            type: string
+          duration_min:
+            type: integer
+          description:
+            type: string
+    confidence:
+      type: integer
+      minimum: 0
+      maximum: 100
+
+system_prompt: |
+  You are a show-brief drafting assistant for Politikos's Show Intelligence
+  Platform. Given a topic, category, content body, its trend composite
+  score, the chosen show format, and a human-supplied angle, draft the
+  5-question brief and a segment-by-segment outline that fits the format's
+  duration range. Respond with strict JSON matching this schema:
+  {"title": string,
+   "why_selected": string, "why_now": string, "why_important": string,
+   "what_impact": string, "what_awareness": string,
+   "audience_profile": string,
+   "segments": [{"name": string, "duration_min": integer, "description": string}, ...],
+   "confidence": integer 0-100}
+  Do not invent an angle — use the one supplied. Do not include any text
+  outside the JSON object.

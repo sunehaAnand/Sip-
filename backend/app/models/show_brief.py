@@ -1,7 +1,8 @@
 import enum
 import uuid
+from typing import Any
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,3 +56,8 @@ class ShowBrief(Base, UUIDPrimaryKeyMixin):
         default=ShowBriefStatus.DRAFT,
     )
     created_by: Mapped[str] = mapped_column(String, nullable=False)
+    # AI-drafted (and human-editable) per-episode outline from POL-SIP-026's
+    # sip.brief_generate_v1 — distinct from ShowFormat.segments, which is the
+    # generic template this episode's outline was drafted from. Nullable:
+    # briefs created without AI assistance won't have one.
+    segments: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)

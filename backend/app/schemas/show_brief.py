@@ -6,6 +6,12 @@ from pydantic import BaseModel, ConfigDict
 from app.models.show_brief import ShowBriefStatus
 
 
+class ShowBriefSegment(BaseModel):
+    name: str
+    duration_min: int
+    description: str
+
+
 class ShowBriefBase(BaseModel):
     content_item_id: UUID
     format_id: UUID
@@ -19,6 +25,7 @@ class ShowBriefBase(BaseModel):
     what_awareness: str
     audience_profile: str
     episode_number: int
+    segments: list[ShowBriefSegment] | None = None
 
 
 class ShowBriefCreate(ShowBriefBase):
@@ -37,6 +44,7 @@ class ShowBriefUpdate(BaseModel):
     audience_profile: str | None = None
     episode_number: int | None = None
     status: ShowBriefStatus | None = None
+    segments: list[ShowBriefSegment] | None = None
 
 
 class ShowBriefRead(ShowBriefBase):

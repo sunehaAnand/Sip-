@@ -8,15 +8,54 @@ from app.db.session import get_db
 from app.integrations.f1_sso import KeycloakUser
 from app.integrations.f5_audit import write_audit_log
 from app.models.show_brief import ShowBriefStatus
+from app.schemas.brief_generation import BriefDraftRequest, BriefDraftResponse
 from app.schemas.show_brief import ShowBriefCreate, ShowBriefRead, ShowBriefUpdate
 from app.services import content_item as content_item_service
+from app.services import content_tag as content_tag_service
 from app.services import show_brief as service
 from app.services import show_format as show_format_service
+from app.services.ai_confidence import LowConfidenceError
+from app.services.brief_generation import generate_show_brief_draft
 
 router = APIRouter(prefix="/show-briefs", tags=["show-briefs"])
 
 # M05 (show brief builder) is content_lead-owned per CLAUDE.md's role table.
 _can_manage = require_roles("content_lead")
+
+
+@router.post("/draft", response_model=BriefDraftResponse)
+async def draft_show_brief(
+    payload: BriefDraftRequest,
+    db: AsyncSession = Depends(get_db),
+    _=Depends(_can_manage),
+) -> BriefDraftResponse:
+    content_item = await content_item_service.get_content_item(db, payload.content_item_id)
+    if content_item is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Content item not found"
+        )
+    show_format = await show_format_service.get_show_format(db, payload.format_id)
+    if show_format is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Show format not found")
+    tag = await content_tag_service.get_content_tag(db, payload.content_item_id)
+    if tag is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Content item has no ContentTag yet — classify/tag it first",
+        )
+
+    try:
+        draft = await generate_show_brief_draft(
+            db, content_item, tag, show_format, angle=payload.angle
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except LowConfidenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+
+    return BriefDraftResponse(**draft)
 
 
 @router.post("", response_model=ShowBriefRead, status_code=status.HTTP_201_CREATED)
