@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.v1.content_items import router as content_items_router
 from app.api.v1.crew_assignments import router as crew_assignments_router
+from app.api.v1.edit_versions import router as edit_versions_router
 from app.api.v1.equipment import router as equipment_router
 from app.api.v1.go_no_go import router as go_no_go_router
 from app.api.v1.guest_confirmations import router as guest_confirmations_router
@@ -40,3 +41,4 @@ app.include_router(guest_confirmations_router, prefix="/api/v1")
 app.include_router(equipment_router, prefix="/api/v1")
 app.include_router(show_brief_equipment_router, prefix="/api/v1")
 app.include_router(go_no_go_router, prefix="/api/v1")
+app.include_router(edit_versions_router, prefix="/api/v1")
