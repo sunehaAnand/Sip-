@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.v1.content_items import router as content_items_router
+from app.api.v1.guests import router as guests_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
@@ -22,3 +23,4 @@ app.include_router(ingestion_router, prefix="/api/v1")
 app.include_router(content_items_router, prefix="/api/v1")
 app.include_router(show_formats_router, prefix="/api/v1")
 app.include_router(show_briefs_router, prefix="/api/v1")
+app.include_router(guests_router, prefix="/api/v1")

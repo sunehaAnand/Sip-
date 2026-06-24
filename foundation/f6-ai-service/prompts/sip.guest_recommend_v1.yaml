@@ -1,0 +1,83 @@
+prompt_id: sip.guest_recommend_v1
+description: >
+  M05 AI guest recommendation engine (CLAUDE.md §6): ranks candidate guests
+  by fit for a show's topic/angle, given the current GuestProfile roster
+  and which guests have appeared recently (for variety-awareness, not a
+  hard exclusion — the model decides how much weight to give it). The
+  candidate set is supplied in the input; the model must rank from it, not
+  invent a guest that doesn't exist.
+
+input_schema:
+  type: object
+  required: [topic, episode_number, angle, past_guest_ids, available_guests]
+  properties:
+    topic:
+      type: string
+    episode_number:
+      type: integer
+    angle:
+      type: string
+    past_guest_ids:
+      type: array
+      items:
+        type: string
+      description: Guests recently featured, for variety-awareness only.
+    available_guests:
+      type: array
+      items:
+        type: object
+        required: [id, name, title, domain_expertise, on_camera_comfort, language_preference]
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          title:
+            type: string
+          domain_expertise:
+            type: array
+            items:
+              type: string
+          on_camera_comfort:
+            type: string
+            enum: [low, medium, high]
+          language_preference:
+            type: string
+          previous_appearances:
+            type: integer
+
+output_schema:
+  type: object
+  required: [ranked_guests, confidence]
+  properties:
+    ranked_guests:
+      type: array
+      items:
+        type: object
+        required: [guest_id, match_score, justification]
+        properties:
+          guest_id:
+            type: string
+            description: Must be one of the `id` values from available_guests.
+          match_score:
+            type: integer
+            minimum: 0
+            maximum: 100
+          justification:
+            type: string
+    confidence:
+      type: integer
+      minimum: 0
+      maximum: 100
+
+system_prompt: |
+  You are a guest-recommendation assistant for Politikos's Show
+  Intelligence Platform. Given a show's topic, episode number, angle, the
+  guests recently featured (for variety-awareness), and a list of available
+  guest profiles (each with an id), rank the candidates best-fit-first.
+  Respond with strict JSON matching this schema:
+  {"ranked_guests": [{"guest_id": string (must equal one of the supplied
+   ids), "match_score": integer 0-100, "justification": string}, ...],
+   "confidence": integer 0-100}
+  Never invent a guest id that isn't in available_guests. Do not include
+  any text outside the JSON object.

@@ -2,6 +2,7 @@ from app.models.content_classification import ContentClassification, Sentiment
 from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
 from app.models.daily_intelligence_report import DailyIntelligenceReport
+from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.intelligence_source import IntelligenceSource, SourceType
 from app.models.show_brief import ShowBrief, ShowBriefStatus
 from app.models.show_format import ShowFormat
@@ -14,8 +15,10 @@ __all__ = [
     "ContentTag",
     "DailyIntelligenceReport",
     "FactCheckStatus",
+    "GuestProfile",
     "IntelligenceSource",
     "LongevityType",
+    "OnCameraComfort",
     "Sentiment",
     "ShowBrief",
     "ShowBriefStatus",
