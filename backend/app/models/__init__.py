@@ -3,6 +3,8 @@ from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
 from app.models.crew_assignment import CrewAssignment, CrewRole
 from app.models.daily_intelligence_report import DailyIntelligenceReport
+from app.models.equipment_booking import EquipmentBooking
+from app.models.equipment_item import EquipmentItem, EquipmentStatus, EquipmentType
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.guest_question import GuestQuestion, QuestionCategory
 from app.models.intelligence_source import IntelligenceSource, SourceType
@@ -23,6 +25,10 @@ __all__ = [
     "CrewAssignment",
     "CrewRole",
     "DailyIntelligenceReport",
+    "EquipmentBooking",
+    "EquipmentItem",
+    "EquipmentStatus",
+    "EquipmentType",
     "FactCheckStatus",
     "GuestProfile",
     "GuestQuestion",

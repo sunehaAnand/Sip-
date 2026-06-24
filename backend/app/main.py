@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.v1.content_items import router as content_items_router
 from app.api.v1.crew_assignments import router as crew_assignments_router
+from app.api.v1.equipment import router as equipment_router
 from app.api.v1.guest_confirmations import router as guest_confirmations_router
 from app.api.v1.guest_questions import router as guest_questions_router
 from app.api.v1.guests import router as guests_router
@@ -10,6 +11,7 @@ from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
 from app.api.v1.research_docs import router as research_docs_router
 from app.api.v1.scripts import router as scripts_router
+from app.api.v1.show_brief_equipment import router as show_brief_equipment_router
 from app.api.v1.show_briefs import router as show_briefs_router
 from app.api.v1.show_formats import router as show_formats_router
 from app.core.config import settings
@@ -34,3 +36,5 @@ app.include_router(research_docs_router, prefix="/api/v1")
 app.include_router(scripts_router, prefix="/api/v1")
 app.include_router(crew_assignments_router, prefix="/api/v1")
 app.include_router(guest_confirmations_router, prefix="/api/v1")
+app.include_router(equipment_router, prefix="/api/v1")
+app.include_router(show_brief_equipment_router, prefix="/api/v1")
