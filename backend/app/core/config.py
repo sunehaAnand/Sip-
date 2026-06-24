@@ -63,5 +63,15 @@ class Settings(BaseSettings):
     # one does. e.g. {"content_lead": {"email": "...", "whatsapp_phone": "..."}}
     notification_recipients: dict[str, RoleContact] = {}
 
+    # F3 File (SIP-owned): S3-compatible object storage. Always runs as the
+    # docker-compose "sip-minio" service in dev — host app connects via the
+    # port mapped to localhost, like Postgres/Redis/Keycloak. Real AWS S3 in
+    # higher environments just means pointing the endpoint at AWS instead.
+    f3_s3_endpoint_url: str = "http://localhost:9000"
+    f3_s3_access_key: str = "sip-minio-admin"
+    f3_s3_secret_key: str = "sip-minio-secret"
+    f3_s3_bucket: str = "sip-files"
+    f3_s3_region: str = "us-east-1"
+
 
 settings = Settings()

@@ -44,6 +44,25 @@ services:
       timeout: 5s
       retries: 10
 
+  sip-minio:
+    image: minio/minio:latest
+    container_name: sip-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: sip-minio-admin
+      MINIO_ROOT_PASSWORD: sip-minio-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - sip-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   sip-celery-worker:
     build: .
     container_name: sip-celery-worker
@@ -74,3 +93,4 @@ services:
 
 volumes:
   sip-db-data:
+  sip-minio-data:

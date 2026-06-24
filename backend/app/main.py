@@ -5,6 +5,7 @@ from app.api.v1.guests import router as guests_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
+from app.api.v1.research_docs import router as research_docs_router
 from app.api.v1.show_briefs import router as show_briefs_router
 from app.api.v1.show_formats import router as show_formats_router
 from app.core.config import settings
@@ -24,3 +25,4 @@ app.include_router(content_items_router, prefix="/api/v1")
 app.include_router(show_formats_router, prefix="/api/v1")
 app.include_router(show_briefs_router, prefix="/api/v1")
 app.include_router(guests_router, prefix="/api/v1")
+app.include_router(research_docs_router, prefix="/api/v1")
