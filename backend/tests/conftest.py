@@ -39,6 +39,20 @@ async def db_session():
     await engine.dispose()
 
 
+@pytest.fixture
+def set_current_user():
+    """Lets a test switch roles mid-flow (e.g. content_lead submits a brief,
+    then executive_producer approves it) without standing up a second client.
+    """
+
+    def _set(sub: str, roles: set[str]) -> None:
+        app.dependency_overrides[get_current_user] = lambda: KeycloakUser(
+            sub=sub, preferred_username=sub, roles=roles
+        )
+
+    return _set
+
+
 @pytest_asyncio.fixture
 async def async_client():
     """HTTP client for tests that also need `db_session` in the same loop."""

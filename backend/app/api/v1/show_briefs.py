@@ -7,11 +7,14 @@ from app.core.security import require_roles
 from app.db.session import get_db
 from app.integrations.f1_sso import KeycloakUser
 from app.integrations.f5_audit import write_audit_log
+from app.models.show_approval import ApprovalStage
 from app.models.show_brief import ShowBriefStatus
 from app.schemas.brief_generation import BriefDraftRequest, BriefDraftResponse
+from app.schemas.show_approval import ApprovalActionRequest, ShowApprovalRead
 from app.schemas.show_brief import ShowBriefCreate, ShowBriefRead, ShowBriefUpdate
 from app.services import content_item as content_item_service
 from app.services import content_tag as content_tag_service
+from app.services import show_approval as approval_service
 from app.services import show_brief as service
 from app.services import show_format as show_format_service
 from app.services.ai_confidence import LowConfidenceError
@@ -21,6 +24,26 @@ router = APIRouter(prefix="/show-briefs", tags=["show-briefs"])
 
 # M05 (show brief builder) is content_lead-owned per CLAUDE.md's role table.
 _can_manage = require_roles("content_lead")
+# M06 approval: content_lead owns stage 1, executive_producer owns stages 2-3
+# (CLAUDE.md's role table has no separate "management" role — executive_producer's
+# documented scope already spans editorial approval through broadcast sign-off).
+_can_view_or_act_on_approvals = require_roles("content_lead", "executive_producer")
+
+_STAGE_ROLES: dict[ApprovalStage, str] = {
+    ApprovalStage.CONTENT: "content_lead",
+    ApprovalStage.EDITORIAL: "executive_producer",
+    ApprovalStage.MANAGEMENT: "executive_producer",
+}
+
+
+def _require_stage_role(user: KeycloakUser, stage: ApprovalStage) -> None:
+    required_role = _STAGE_ROLES[stage]
+    if "platform_admin" in user.roles or required_role in user.roles:
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=f"The {stage.value} stage requires the {required_role} role",
+    )
 
 
 @router.post("/draft", response_model=BriefDraftResponse)
@@ -91,7 +114,9 @@ async def list_show_briefs(
     status_filter: ShowBriefStatus | None = None,
     content_item_id: UUID | None = None,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    # executive_producer needs to see briefs awaiting their approval, not
+    # just content_lead (the brief's author).
+    _=Depends(_can_view_or_act_on_approvals),
 ) -> list[ShowBriefRead]:
     briefs = await service.list_show_briefs(
         db, status=status_filter, content_item_id=content_item_id
@@ -103,7 +128,7 @@ async def list_show_briefs(
 async def get_show_brief(
     brief_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    _=Depends(_can_view_or_act_on_approvals),
 ) -> ShowBriefRead:
     brief = await service.get_show_brief(db, brief_id)
     if brief is None:
@@ -161,3 +186,121 @@ async def delete_show_brief(
         entity_id=brief_id,
         before=before,
     )
+
+
+@router.post("/{brief_id}/submit", response_model=list[ShowApprovalRead])
+async def submit_show_brief(
+    brief_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: KeycloakUser = Depends(_can_manage),
+) -> list[ShowApprovalRead]:
+    brief = await service.get_show_brief(db, brief_id)
+    if brief is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Show brief not found")
+
+    try:
+        approvals = await approval_service.start_approval_workflow(db, brief)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    results = [ShowApprovalRead.model_validate(a) for a in approvals]
+    await write_audit_log(
+        db,
+        actor_sub=current_user.sub,
+        action="show_brief.submitted",
+        entity_type="ShowBrief",
+        entity_id=brief.id,
+        after={
+            "status": brief.status.value,
+            "stages": [r.model_dump(mode="json") for r in results],
+        },
+    )
+    return results
+
+
+@router.get("/{brief_id}/approvals", response_model=list[ShowApprovalRead])
+async def list_show_brief_approvals(
+    brief_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _=Depends(_can_view_or_act_on_approvals),
+) -> list[ShowApprovalRead]:
+    brief = await service.get_show_brief(db, brief_id)
+    if brief is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Show brief not found")
+
+    approvals = await approval_service.get_approvals(db, brief_id)
+    return [ShowApprovalRead.model_validate(a) for a in approvals]
+
+
+@router.post("/{brief_id}/approvals/{stage}/approve", response_model=ShowApprovalRead)
+async def approve_show_brief_stage(
+    brief_id: UUID,
+    stage: ApprovalStage,
+    payload: ApprovalActionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: KeycloakUser = Depends(_can_view_or_act_on_approvals),
+) -> ShowApprovalRead:
+    _require_stage_role(current_user, stage)
+
+    brief = await service.get_show_brief(db, brief_id)
+    if brief is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Show brief not found")
+
+    try:
+        approval = await approval_service.approve_stage(
+            db,
+            brief,
+            stage,
+            actor_sub=current_user.sub,
+            checklist_snapshot=payload.checklist_snapshot,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    result = ShowApprovalRead.model_validate(approval)
+    await write_audit_log(
+        db,
+        actor_sub=current_user.sub,
+        action=f"show_approval.{stage.value}_approved",
+        entity_type="ShowApproval",
+        entity_id=approval.id,
+        after={**result.model_dump(mode="json"), "show_brief_status": brief.status.value},
+    )
+    return result
+
+
+@router.post("/{brief_id}/approvals/{stage}/reject", response_model=ShowApprovalRead)
+async def reject_show_brief_stage(
+    brief_id: UUID,
+    stage: ApprovalStage,
+    payload: ApprovalActionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: KeycloakUser = Depends(_can_view_or_act_on_approvals),
+) -> ShowApprovalRead:
+    _require_stage_role(current_user, stage)
+
+    brief = await service.get_show_brief(db, brief_id)
+    if brief is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Show brief not found")
+
+    try:
+        approval = await approval_service.reject_stage(
+            db,
+            brief,
+            stage,
+            actor_sub=current_user.sub,
+            checklist_snapshot=payload.checklist_snapshot,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    result = ShowApprovalRead.model_validate(approval)
+    await write_audit_log(
+        db,
+        actor_sub=current_user.sub,
+        action=f"show_approval.{stage.value}_rejected",
+        entity_type="ShowApproval",
+        entity_id=approval.id,
+        after={**result.model_dump(mode="json"), "show_brief_status": brief.status.value},
+    )
+    return result

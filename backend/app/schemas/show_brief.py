@@ -5,6 +5,12 @@ from pydantic import BaseModel, ConfigDict
 
 from app.models.show_brief import ShowBriefStatus
 
+# status is deliberately excluded from ShowBriefUpdate: CLAUDE.md §10 requires
+# the 3-stage approval sequence to be enforced at the API level, not just the
+# UI. Letting a raw PATCH set status would bypass that gate entirely — status
+# only ever changes via /submit and the approval workflow's
+# approve/reject endpoints (POL-SIP-028).
+
 
 class ShowBriefSegment(BaseModel):
     name: str
@@ -43,7 +49,6 @@ class ShowBriefUpdate(BaseModel):
     what_awareness: str | None = None
     audience_profile: str | None = None
     episode_number: int | None = None
-    status: ShowBriefStatus | None = None
     segments: list[ShowBriefSegment] | None = None
 
 

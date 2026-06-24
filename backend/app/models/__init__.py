@@ -4,12 +4,15 @@ from app.models.content_tag import ContentTag
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.intelligence_source import IntelligenceSource, SourceType
+from app.models.show_approval import ApprovalStage, ApprovalStatus, ShowApproval
 from app.models.show_brief import ShowBrief, ShowBriefStatus
 from app.models.show_format import ShowFormat
 from app.models.trend_score import LongevityType, TrendScore
 from app.models.trend_score_history import TrendScoreHistory
 
 __all__ = [
+    "ApprovalStage",
+    "ApprovalStatus",
     "ContentClassification",
     "ContentItem",
     "ContentTag",
@@ -20,6 +23,7 @@ __all__ = [
     "LongevityType",
     "OnCameraComfort",
     "Sentiment",
+    "ShowApproval",
     "ShowBrief",
     "ShowBriefStatus",
     "ShowFormat",

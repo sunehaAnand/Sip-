@@ -120,7 +120,7 @@ async def test_create_rejects_missing_format(async_client, db_session) -> None:
 
 
 @pytest.mark.asyncio
-async def test_update_show_brief_status(async_client, db_session) -> None:
+async def test_submit_show_brief_starts_approval_workflow(async_client, db_session) -> None:
     item = await _make_content_item(db_session)
     fmt = await _make_show_format(db_session)
 
@@ -129,13 +129,16 @@ async def test_update_show_brief_status(async_client, db_session) -> None:
     )
     brief_id = create_resp.json()["id"]
 
-    patch_resp = await async_client.patch(
-        f"/api/v1/show-briefs/{brief_id}", json={"status": "pending_approval"}
-    )
-    assert patch_resp.status_code == 200
-    assert patch_resp.json()["status"] == "pending_approval"
+    submit_resp = await async_client.post(f"/api/v1/show-briefs/{brief_id}/submit")
+    assert submit_resp.status_code == 200
+    stages = [s["stage"] for s in submit_resp.json()]
+    assert stages == ["content", "editorial", "management"]
+    assert all(s["status"] == "pending" for s in submit_resp.json())
+
+    get_resp = await async_client.get(f"/api/v1/show-briefs/{brief_id}")
+    assert get_resp.json()["status"] == "pending_approval"
     # untouched fields carry over
-    assert patch_resp.json()["title"] == "Budget Battle: What It Means For You"
+    assert get_resp.json()["title"] == "Budget Battle: What It Means For You"
 
 
 @pytest.mark.asyncio
@@ -147,8 +150,7 @@ async def test_delete_requires_draft_status(async_client, db_session) -> None:
         "/api/v1/show-briefs", json=_payload(str(item.id), str(fmt.id))
     )
     brief_id = create_resp.json()["id"]
-
-    await async_client.patch(f"/api/v1/show-briefs/{brief_id}", json={"status": "approved"})
+    await async_client.post(f"/api/v1/show-briefs/{brief_id}/submit")
 
     delete_resp = await async_client.delete(f"/api/v1/show-briefs/{brief_id}")
     assert delete_resp.status_code == 409
@@ -174,9 +176,31 @@ async def test_delete_draft_show_brief_succeeds(async_client, db_session) -> Non
     assert get_resp.status_code == 404
 
 
+async def _approve_through_all_stages(async_client, set_current_user, brief_id: str) -> None:
+    """Drive a submitted brief to fully approved: content_lead clears stage
+    1, executive_producer clears stages 2-3, matching real role ownership.
+    """
+    await async_client.post(f"/api/v1/show-briefs/{brief_id}/submit")
+    content_resp = await async_client.post(
+        f"/api/v1/show-briefs/{brief_id}/approvals/content/approve", json={}
+    )
+    assert content_resp.status_code == 200
+
+    set_current_user("exec-1", {"executive_producer"})
+    editorial_resp = await async_client.post(
+        f"/api/v1/show-briefs/{brief_id}/approvals/editorial/approve", json={}
+    )
+    assert editorial_resp.status_code == 200
+    management_resp = await async_client.post(
+        f"/api/v1/show-briefs/{brief_id}/approvals/management/approve", json={}
+    )
+    assert management_resp.status_code == 200
+    set_current_user("test-user", {"content_lead"})
+
+
 @pytest.mark.asyncio
 async def test_list_show_briefs_filters_by_status_and_content_item(
-    async_client, db_session
+    async_client, db_session, set_current_user
 ) -> None:
     item_a = await _make_content_item(db_session)
     fmt = await _make_show_format(db_session)
@@ -185,7 +209,7 @@ async def test_list_show_briefs_filters_by_status_and_content_item(
         "/api/v1/show-briefs", json=_payload(str(item_a.id), str(fmt.id))
     )
     brief_id = create_resp.json()["id"]
-    await async_client.patch(f"/api/v1/show-briefs/{brief_id}", json={"status": "approved"})
+    await _approve_through_all_stages(async_client, set_current_user, brief_id)
 
     filtered_resp = await async_client.get(
         "/api/v1/show-briefs",
@@ -203,7 +227,7 @@ async def test_list_show_briefs_filters_by_status_and_content_item(
 
 
 @pytest.mark.asyncio
-async def test_create_and_update_write_audit_entries(async_client, db_session) -> None:
+async def test_create_and_submit_write_audit_entries(async_client, db_session) -> None:
     item = await _make_content_item(db_session)
     fmt = await _make_show_format(db_session)
 
@@ -212,15 +236,13 @@ async def test_create_and_update_write_audit_entries(async_client, db_session) -
     )
     brief_id = create_resp.json()["id"]
 
-    await async_client.patch(
-        f"/api/v1/show-briefs/{brief_id}", json={"status": "pending_approval"}
-    )
+    await async_client.post(f"/api/v1/show-briefs/{brief_id}/submit")
 
     entries = await _audit_entries_for(db_session, brief_id)
     actions = [e.action for e in entries]
     assert "show_brief.created" in actions
-    assert "show_brief.updated" in actions
+    assert "show_brief.submitted" in actions
 
-    update_entry = next(e for e in entries if e.action == "show_brief.updated")
-    assert update_entry.before["status"] == "draft"
-    assert update_entry.after["status"] == "pending_approval"
+    submit_entry = next(e for e in entries if e.action == "show_brief.submitted")
+    assert submit_entry.after["status"] == "pending_approval"
+    assert len(submit_entry.after["stages"]) == 3
