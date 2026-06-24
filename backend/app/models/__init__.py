@@ -3,6 +3,7 @@ from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
 from app.models.daily_intelligence_report import DailyIntelligenceReport
 from app.models.intelligence_source import IntelligenceSource, SourceType
+from app.models.show_brief import ShowBrief, ShowBriefStatus
 from app.models.show_format import ShowFormat
 from app.models.trend_score import LongevityType, TrendScore
 from app.models.trend_score_history import TrendScoreHistory
@@ -16,6 +17,8 @@ __all__ = [
     "IntelligenceSource",
     "LongevityType",
     "Sentiment",
+    "ShowBrief",
+    "ShowBriefStatus",
     "ShowFormat",
     "SourceType",
     "TrendScore",
