@@ -7,13 +7,38 @@ from app.core.security import require_roles
 from app.db.session import get_db
 from app.integrations.f1_sso import KeycloakUser
 from app.integrations.f5_audit import write_audit_log
+from app.schemas.format_selection import FormatSuggestionRequest, FormatSuggestionResponse
 from app.schemas.show_format import ShowFormatCreate, ShowFormatRead, ShowFormatUpdate
 from app.services import show_format as service
+from app.services.format_selection import NoActiveFormatsError, suggest_format
 
 router = APIRouter(prefix="/show-formats", tags=["show-formats"])
 
 # M04 (format library) is content_lead-owned per CLAUDE.md's role table.
 _can_manage = require_roles("content_lead")
+
+
+@router.post("/suggest", response_model=FormatSuggestionResponse)
+async def suggest_show_format(
+    payload: FormatSuggestionRequest,
+    db: AsyncSession = Depends(get_db),
+    _=Depends(_can_manage),
+) -> FormatSuggestionResponse:
+    try:
+        recommended, justification, confidence = await suggest_format(
+            db,
+            topic=payload.topic,
+            category=payload.category,
+            target_audience=payload.target_audience,
+        )
+    except NoActiveFormatsError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    return FormatSuggestionResponse(
+        format=ShowFormatRead.model_validate(recommended),
+        justification=justification,
+        confidence=confidence,
+    )
 
 
 @router.post("", response_model=ShowFormatRead, status_code=status.HTTP_201_CREATED)

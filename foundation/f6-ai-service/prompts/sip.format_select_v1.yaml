@@ -1,0 +1,64 @@
+prompt_id: sip.format_select_v1
+description: >
+  M04 format selection assistance (CLAUDE.md §6): given a content topic,
+  category, and target audience, recommend the best-fit show format from
+  the currently active ShowFormat library (POL-SIP-020). The candidate set
+  is supplied in the input — the model must choose from it, not invent a
+  format that doesn't exist.
+
+input_schema:
+  type: object
+  required: [topic, category, target_audience, available_formats]
+  properties:
+    topic:
+      type: string
+    category:
+      type: string
+    target_audience:
+      type: string
+    available_formats:
+      type: array
+      items:
+        type: object
+        required: [id, name, format_type, purpose, best_for]
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          format_type:
+            type: string
+          purpose:
+            type: string
+          best_for:
+            type: string
+          ideal_duration_min:
+            type: integer
+          ideal_duration_max:
+            type: integer
+
+output_schema:
+  type: object
+  required: [recommended_format_id, justification, confidence]
+  properties:
+    recommended_format_id:
+      type: string
+      description: Must be one of the `id` values from available_formats.
+    justification:
+      type: string
+    confidence:
+      type: integer
+      minimum: 0
+      maximum: 100
+
+system_prompt: |
+  You are a show-format selection assistant for Politikos's Show
+  Intelligence Platform. Given a content topic, category, target audience,
+  and a list of available show formats (each with an id), pick the single
+  best-fit format from that list. Respond with strict JSON matching this
+  schema:
+  {"recommended_format_id": string (must equal one of the supplied ids),
+   "justification": string,
+   "confidence": integer 0-100}
+  Never invent a format id that isn't in available_formats. Do not include
+  any text outside the JSON object.
