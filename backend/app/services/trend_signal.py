@@ -4,6 +4,7 @@ from app.integrations.f6_ai import ai_call
 from app.models.content_item import ContentItem
 from app.models.content_tag import ContentTag
 from app.models.trend_score import TrendScore
+from app.services.ai_confidence import require_confidence
 from app.services.trend_scoring import compute_composite_score, get_trend_score
 
 PROMPT_ID = "sip.trend_signal_v1"
@@ -47,6 +48,10 @@ async def enhance_trend_score(
         correlation_id=correlation_id,
     )
 
+    # Reject before mutating anything — a low-confidence signal must not
+    # leave the score partially AI-enhanced with values we don't trust.
+    require_confidence(output["confidence"], context=PROMPT_ID)
+
     deterministic_composite = compute_composite_score(
         search_volume=score.search_volume_score,
         x_engagement=score.x_engagement_score,
@@ -59,6 +64,7 @@ async def enhance_trend_score(
     score.longevity_type = output["longevity_type"]
     score.contextual_boost = output["contextual_boost"]
     score.is_breaking_news = output["is_breaking_news"]
+    score.confidence = output["confidence"]
     score.composite_score = _clamp_0_100(deterministic_composite + output["contextual_boost"])
 
     await db.flush()

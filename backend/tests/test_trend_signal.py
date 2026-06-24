@@ -20,6 +20,7 @@ def test_trend_signal_prompt_defines_expected_schemas() -> None:
         "longevity_type",
         "contextual_boost",
         "is_breaking_news",
+        "confidence",
     ]
 
 
@@ -106,6 +107,7 @@ async def test_enhance_trend_score_applies_boost_and_fills_ai_fields(
             "longevity_type": "1-day",
             "contextual_boost": 15,
             "is_breaking_news": True,
+            "confidence": 80,
         }
 
     monkeypatch.setattr(trend_signal_module, "ai_call", fake_ai_call)
@@ -151,6 +153,7 @@ async def test_enhance_trend_score_clamps_boosted_composite_to_100(
             "longevity_type": "evergreen",
             "contextual_boost": 30,
             "is_breaking_news": False,
+            "confidence": 95,
         }
 
     monkeypatch.setattr(trend_signal_module, "ai_call", fake_ai_call)

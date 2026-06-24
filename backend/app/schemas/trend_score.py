@@ -20,5 +20,6 @@ class TrendScoreRead(BaseModel):
     longevity_type: LongevityType | None
     contextual_boost: int | None
     is_breaking_news: bool | None
+    confidence: int | None
     composite_score: int
     scored_at: datetime

@@ -40,7 +40,12 @@ input_schema:
 
 output_schema:
   type: object
-  required: [educational_value_score, longevity_type, contextual_boost, is_breaking_news]
+  required:
+    - educational_value_score
+    - longevity_type
+    - contextual_boost
+    - is_breaking_news
+    - confidence
   properties:
     educational_value_score:
       type: integer
@@ -56,6 +61,12 @@ output_schema:
       description: Adjustment applied to composite_score; can be negative.
     is_breaking_news:
       type: boolean
+    confidence:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How confident the model is in this signal; gates whether
+        the caller applies it at all (see MIN_CONFIDENCE_THRESHOLD).
 
 system_prompt: |
   You are a trend-signal assistant for Politikos's Show Intelligence
@@ -65,6 +76,7 @@ system_prompt: |
   {"educational_value_score": integer 0-100,
    "longevity_type": "1-day"|"1-week"|"evergreen",
    "contextual_boost": integer -30 to 30,
-   "is_breaking_news": boolean}
+   "is_breaking_news": boolean,
+   "confidence": integer 0-100}
   longevity_type "1-day" implies is_breaking_news should usually be true.
   Do not include any text outside the JSON object.

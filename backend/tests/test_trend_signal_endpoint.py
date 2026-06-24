@@ -75,6 +75,7 @@ async def test_trend_signal_endpoint_updates_score_and_writes_audit(
             "longevity_type": "1-week",
             "contextual_boost": -10,
             "is_breaking_news": False,
+            "confidence": 75,
         }
 
     monkeypatch.setattr(trend_signal_module, "ai_call", fake_ai_call)

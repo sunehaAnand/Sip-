@@ -14,6 +14,7 @@ from app.schemas.trend_score import TrendScoreRead
 from app.services import content_item as content_item_service
 from app.services import content_tag as content_tag_service
 from app.services import intelligence_source as source_service
+from app.services.ai_confidence import LowConfidenceError
 from app.services.content_classification import classify_content_item
 from app.services.content_search import DEFAULT_LIMIT, search_content_items
 from app.services.cursor import InvalidCursorError
@@ -139,6 +140,10 @@ async def trigger_trend_signal_enhancement(
         score = await enhance_trend_score(db, content_item, tag, correlation_id=correlation_id)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except LowConfidenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
 
     result = TrendScoreRead.model_validate(score)
     await write_audit_log(

@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.integrations.f6_ai import AIResponseValidationError, ai_call
 from app.models.show_format import ShowFormat
 from app.services import show_format as show_format_service
+from app.services.ai_confidence import require_confidence
 
 PROMPT_ID = "sip.format_select_v1"
 
@@ -52,6 +53,8 @@ async def suggest_format(
         },
         correlation_id=correlation_id,
     )
+
+    require_confidence(output["confidence"], context=PROMPT_ID)
 
     by_id = {str(f.id): f for f in active_formats}
     recommended = by_id.get(output["recommended_format_id"])

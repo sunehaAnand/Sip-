@@ -59,3 +59,6 @@ class TrendScore(Base, UUIDPrimaryKeyMixin):
     # — kept alongside for explainability ("why did this score change").
     contextual_boost: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_breaking_news: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    # Model's self-reported confidence in the AI signal (POL-SIP-024 gate —
+    # enhance_trend_score() refuses to apply a signal below the threshold).
+    confidence: Mapped[int | None] = mapped_column(Integer, nullable=True)

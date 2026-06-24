@@ -10,6 +10,7 @@ from app.integrations.f5_audit import write_audit_log
 from app.schemas.format_selection import FormatSuggestionRequest, FormatSuggestionResponse
 from app.schemas.show_format import ShowFormatCreate, ShowFormatRead, ShowFormatUpdate
 from app.services import show_format as service
+from app.services.ai_confidence import LowConfidenceError
 from app.services.format_selection import NoActiveFormatsError, suggest_format
 
 router = APIRouter(prefix="/show-formats", tags=["show-formats"])
@@ -33,6 +34,10 @@ async def suggest_show_format(
         )
     except NoActiveFormatsError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except LowConfidenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
 
     return FormatSuggestionResponse(
         format=ShowFormatRead.model_validate(recommended),
