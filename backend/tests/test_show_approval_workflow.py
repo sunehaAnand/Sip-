@@ -4,6 +4,8 @@ from uuid import UUID
 import pytest
 from sqlalchemy import select
 
+import app.services.approval_notifications as notif_module
+from app.core.config import RoleContact, settings
 from app.integrations.f5_audit import AuditLogEntry
 from app.models.content_item import ContentItem
 from app.models.intelligence_source import IntelligenceSource, SourceType
@@ -239,3 +241,70 @@ async def test_audit_entries_for_full_workflow(async_client, db_session, set_cur
     )
     assert management_entry.actor_sub == "exec-1"
     assert management_entry.after["show_brief_status"] == "approved"
+
+
+@pytest.mark.asyncio
+async def test_submit_and_reject_fire_real_notifications_through_the_api(
+    async_client, db_session, monkeypatch
+) -> None:
+    monkeypatch.setattr(
+        settings,
+        "notification_recipients",
+        {"content_lead": RoleContact(email="lead@politikos.in")},
+    )
+    email_calls = []
+
+    async def fake_send_email(**kwargs):
+        email_calls.append(kwargs)
+
+    monkeypatch.setattr(notif_module.f2_notifications, "send_email", fake_send_email)
+
+    source = IntelligenceSource(
+        name="Notification API Test Source",
+        type=SourceType.RSS,
+        url="https://example.com/feed.xml",
+        language="en",
+        region="national",
+        reliability_grade="A",
+        active=True,
+    )
+    db_session.add(source)
+    await db_session.flush()
+
+    now = datetime.now(UTC)
+    item = ContentItem(
+        source_id=source.id,
+        external_id="notif-api-item",
+        body="content body",
+        published_at=now,
+        ingested_at=now,
+    )
+    db_session.add(item)
+
+    fmt = ShowFormat(
+        name="Panel Discussion",
+        purpose="Multi-guest debate",
+        format_type="panel_discussion",
+        ideal_duration_min=20,
+        ideal_duration_max=35,
+        guest_count_min=3,
+        guest_count_max=5,
+        best_for="Controversial topics",
+        segments=[{"name": "Intro", "duration_min": 2, "description": "Setup"}],
+        version=1,
+        active=True,
+    )
+    db_session.add(fmt)
+    await db_session.commit()
+
+    create_resp = await async_client.post(
+        "/api/v1/show-briefs", json=_brief_payload(str(item.id), str(fmt.id))
+    )
+    brief_id = create_resp.json()["id"]
+
+    await async_client.post(f"/api/v1/show-briefs/{brief_id}/submit")
+    assert len(email_calls) == 1  # submission notifies content_lead (stage 1 owner)
+
+    await async_client.post(f"/api/v1/show-briefs/{brief_id}/approvals/content/reject", json={})
+    assert len(email_calls) == 2  # rejection notifies content_lead (brief owner role)
+    assert "rejected" in email_calls[1]["subject"]

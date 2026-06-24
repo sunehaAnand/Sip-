@@ -1,4 +1,10 @@
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class RoleContact(BaseModel):
+    email: str | None = None
+    whatsapp_phone: str | None = None
 
 
 class Settings(BaseSettings):
@@ -38,6 +44,24 @@ class Settings(BaseSettings):
     anthropic_base_url: str = "https://api.anthropic.com"
     ai_model: str = "claude-sonnet-4-6"
     ai_max_tokens: int = 1024
+
+    # F2 Notifications (SIP-owned): email via AWS SES, WhatsApp via MSG91.
+    # WhatsApp Business API requires templates pre-registered with Meta —
+    # these are the registered template IDs for each approval event.
+    aws_region: str = "ap-south-1"
+    aws_access_key_id: str = ""
+    aws_secret_access_key: str = ""
+    ses_sender_email: str = "noreply@politikos.in"
+    msg91_api_key: str = ""
+    msg91_whatsapp_integrated_number: str = ""
+    whatsapp_template_id_stage_submitted: str = ""
+    whatsapp_template_id_stage_approved: str = ""
+    whatsapp_template_id_stage_rejected: str = ""
+    # role -> contact directory. No real user/contact directory exists yet
+    # (Keycloak issues tokens but we don't query its admin API for role
+    # membership or contact info) — this static config is the stand-in until
+    # one does. e.g. {"content_lead": {"email": "...", "whatsapp_phone": "..."}}
+    notification_recipients: dict[str, RoleContact] = {}
 
 
 settings = Settings()

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.show_approval import ApprovalStage, ApprovalStatus, ShowApproval
 from app.models.show_brief import ShowBrief, ShowBriefStatus
+from app.services import approval_notifications
 
 STAGE_ORDER = [ApprovalStage.CONTENT, ApprovalStage.EDITORIAL, ApprovalStage.MANAGEMENT]
 
@@ -49,6 +50,8 @@ async def start_approval_workflow(db: AsyncSession, show_brief: ShowBrief) -> li
     await db.flush()
     for approval in approvals:
         await db.refresh(approval)
+
+    await approval_notifications.notify_stage_submitted(show_brief, STAGE_ORDER[0])
     return approvals
 
 
@@ -94,11 +97,15 @@ async def approve_stage(
     approval.approved_at = datetime.now(UTC)
     approval.checklist_snapshot = checklist_snapshot
 
-    if stage is STAGE_ORDER[-1]:
+    is_final_stage = stage is STAGE_ORDER[-1]
+    if is_final_stage:
         show_brief.status = ShowBriefStatus.APPROVED
 
     await db.flush()
     await db.refresh(approval)
+
+    next_stage = None if is_final_stage else STAGE_ORDER[STAGE_ORDER.index(stage) + 1]
+    await approval_notifications.notify_stage_approved(show_brief, stage, next_stage)
     return approval
 
 
@@ -124,4 +131,6 @@ async def reject_stage(
 
     await db.flush()
     await db.refresh(approval)
+
+    await approval_notifications.notify_stage_rejected(show_brief, stage)
     return approval
