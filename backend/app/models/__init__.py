@@ -10,6 +10,7 @@ from app.models.go_no_go_check import GoNoGoCheck, GoNoGoItem, GoNoGoStatus
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.guest_question import GuestQuestion, QuestionCategory
 from app.models.intelligence_source import IntelligenceSource, SourceType
+from app.models.qc_checklist import QCChecklist, QCChecklistItem, QCStatus
 from app.models.research_doc import ResearchDoc
 from app.models.script import Script, ScriptStage
 from app.models.show_approval import ApprovalStage, ApprovalStatus, ShowApproval
@@ -42,6 +43,9 @@ __all__ = [
     "IntelligenceSource",
     "LongevityType",
     "OnCameraComfort",
+    "QCChecklist",
+    "QCChecklistItem",
+    "QCStatus",
     "QuestionCategory",
     "ResearchDoc",
     "Script",
