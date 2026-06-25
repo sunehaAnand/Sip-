@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.v1.broadcast_approval import router as broadcast_approval_router
 from app.api.v1.content_items import router as content_items_router
 from app.api.v1.crew_assignments import router as crew_assignments_router
 from app.api.v1.edit_versions import router as edit_versions_router
@@ -44,3 +45,4 @@ app.include_router(show_brief_equipment_router, prefix="/api/v1")
 app.include_router(go_no_go_router, prefix="/api/v1")
 app.include_router(edit_versions_router, prefix="/api/v1")
 app.include_router(qc_checklist_router, prefix="/api/v1")
+app.include_router(broadcast_approval_router, prefix="/api/v1")
