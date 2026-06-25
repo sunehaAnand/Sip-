@@ -23,6 +23,7 @@ from app.api.v1.scripts import router as scripts_router
 from app.api.v1.show_brief_equipment import router as show_brief_equipment_router
 from app.api.v1.show_briefs import router as show_briefs_router
 from app.api.v1.show_formats import router as show_formats_router
+from app.api.v1.weekly_analytics_reports import router as weekly_analytics_reports_router
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.integrations.f9_observability import configure_observability
@@ -56,3 +57,4 @@ app.include_router(publish_jobs_router, prefix="/api/v1")
 app.include_router(publish_webhook_router, prefix="/api/v1")
 app.include_router(posting_decisions_router, prefix="/api/v1")
 app.include_router(analytics_snapshots_router, prefix="/api/v1")
+app.include_router(weekly_analytics_reports_router, prefix="/api/v1")
