@@ -11,6 +11,7 @@ celery_app = Celery(
         "app.workers.daily_report_task",
         "app.workers.trend_dashboard_task",
         "app.workers.broadcast_escalation_task",
+        "app.workers.publish_executor_task",
     ],
 )
 celery_app.conf.timezone = "Asia/Kolkata"
@@ -31,5 +32,12 @@ celery_app.conf.beat_schedule = {
     "escalate-overdue-broadcast-gates": {
         "task": "app.workers.broadcast_escalation_task.escalate_overdue_broadcast_gates_task",
         "schedule": crontab(minute=0),
+    },
+    # POL-SIP-051: every 5 minutes is frequent enough that a SCHEDULED job
+    # publishes within a few minutes of its scheduled_at, without hammering
+    # the DB with a near-constant due-jobs scan.
+    "dispatch-due-publish-jobs": {
+        "task": "app.workers.publish_executor_task.dispatch_due_publish_jobs_task",
+        "schedule": crontab(minute="*/5"),
     },
 }
