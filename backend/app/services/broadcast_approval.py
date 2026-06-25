@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.broadcast_approval import BroadcastApproval, BroadcastApprovalStatus, BroadcastGate
 from app.models.show_brief import ShowBrief, ShowBriefStatus
+from app.services import broadcast_gate_notifications
 
 GATE_ORDER = [BroadcastGate.LEGAL, BroadcastGate.EDITORIAL, BroadcastGate.MANAGEMENT]
 
@@ -58,6 +59,8 @@ async def start_broadcast_approval_workflow(
     await db.flush()
     for gate_row in gates:
         await db.refresh(gate_row)
+
+    await broadcast_gate_notifications.notify_gate_submitted(show_brief, GATE_ORDER[0])
     return gates
 
 
@@ -105,6 +108,10 @@ async def clear_gate(
 
     await db.flush()
     await db.refresh(approval)
+
+    is_final_gate = gate is GATE_ORDER[-1]
+    next_gate = None if is_final_gate else GATE_ORDER[GATE_ORDER.index(gate) + 1]
+    await broadcast_gate_notifications.notify_gate_cleared(show_brief, gate, next_gate)
     return approval
 
 
@@ -130,4 +137,6 @@ async def reject_gate(
 
     await db.flush()
     await db.refresh(approval)
+
+    await broadcast_gate_notifications.notify_gate_rejected(show_brief, gate)
     return approval

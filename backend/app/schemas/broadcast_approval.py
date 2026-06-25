@@ -17,6 +17,7 @@ class BroadcastApprovalRead(BaseModel):
     cleared_by: str | None
     cleared_at: datetime | None
     status: BroadcastApprovalStatus
+    escalated_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
