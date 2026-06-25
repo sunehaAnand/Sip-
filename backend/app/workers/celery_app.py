@@ -12,6 +12,7 @@ celery_app = Celery(
         "app.workers.trend_dashboard_task",
         "app.workers.broadcast_escalation_task",
         "app.workers.publish_executor_task",
+        "app.workers.analytics_ingestion_task",
     ],
 )
 celery_app.conf.timezone = "Asia/Kolkata"
@@ -39,5 +40,12 @@ celery_app.conf.beat_schedule = {
     "dispatch-due-publish-jobs": {
         "task": "app.workers.publish_executor_task.dispatch_due_publish_jobs_task",
         "schedule": crontab(minute="*/5"),
+    },
+    # POL-SIP-056: daily is enough given CLAUDE.md §10's own framing that
+    # this data "can lag by hours" anyway — no need to poll more often
+    # than the analytics providers themselves refresh.
+    "ingest-analytics": {
+        "task": "app.workers.analytics_ingestion_task.ingest_analytics_task",
+        "schedule": crontab(hour=8, minute=0),
     },
 }

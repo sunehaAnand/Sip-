@@ -106,5 +106,17 @@ class Settings(BaseSettings):
     # alternative until a per-platform webhook-signing scheme is needed.
     publish_webhook_secret: str = ""
 
+    # M13 analytics ingestion (POL-SIP-056). Same shape and same reasoning
+    # as publish_platform_base_urls above — one HTTP GET per platform to a
+    # configured base URL, normalized in app/integrations/analytics_clients.py.
+    # Only 5 of PublishTarget's 11 platforms have analytics ingestion at all
+    # (CLAUDE.md §7's explicit list — YouTube/X/Meta/LinkedIn/Spotify).
+    analytics_platform_base_urls: dict[str, str] = {}
+    # How long after publishing to keep polling a job for fresh metrics —
+    # CLAUDE.md doesn't specify a cutoff; 30 days is a reasonable default
+    # (most organic reach/engagement growth has leveled off by then) rather
+    # than polling every published job forever.
+    analytics_freshness_window_days: int = 30
+
 
 settings = Settings()

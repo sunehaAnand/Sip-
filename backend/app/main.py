@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.v1.analytics_snapshots import router as analytics_snapshots_router
 from app.api.v1.broadcast_approval import router as broadcast_approval_router
 from app.api.v1.content_items import router as content_items_router
 from app.api.v1.crew_assignments import router as crew_assignments_router
@@ -54,3 +55,4 @@ app.include_router(publish_targets_router, prefix="/api/v1")
 app.include_router(publish_jobs_router, prefix="/api/v1")
 app.include_router(publish_webhook_router, prefix="/api/v1")
 app.include_router(posting_decisions_router, prefix="/api/v1")
+app.include_router(analytics_snapshots_router, prefix="/api/v1")
