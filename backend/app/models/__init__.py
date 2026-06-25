@@ -21,6 +21,7 @@ from app.models.script import Script, ScriptStage
 from app.models.show_approval import ApprovalStage, ApprovalStatus, ShowApproval
 from app.models.show_brief import ShowBrief, ShowBriefStatus
 from app.models.show_format import ShowFormat
+from app.models.sop_document import SopDocument, SopLayer
 from app.models.trend_score import LongevityType, TrendScore
 from app.models.trend_score_history import TrendScoreHistory
 from app.models.weekly_analytics_report import WeeklyAnalyticsReport
@@ -72,6 +73,8 @@ __all__ = [
     "ShowBrief",
     "ShowBriefStatus",
     "ShowFormat",
+    "SopDocument",
+    "SopLayer",
     "SourceType",
     "TrendScore",
     "TrendScoreHistory",
