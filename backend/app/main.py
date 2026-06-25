@@ -14,6 +14,7 @@ from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
 from app.api.v1.metabase_embed import router as metabase_embed_router
+from app.api.v1.performance_insights import router as performance_insights_router
 from app.api.v1.posting_decisions import router as posting_decisions_router
 from app.api.v1.publish_jobs import router as publish_jobs_router
 from app.api.v1.publish_targets import router as publish_targets_router
@@ -60,3 +61,4 @@ app.include_router(posting_decisions_router, prefix="/api/v1")
 app.include_router(analytics_snapshots_router, prefix="/api/v1")
 app.include_router(weekly_analytics_reports_router, prefix="/api/v1")
 app.include_router(metabase_embed_router, prefix="/api/v1")
+app.include_router(performance_insights_router, prefix="/api/v1")

@@ -1,0 +1,78 @@
+prompt_id: sip.perf_insights_v1
+description: >
+  M13 post-show performance insights (CLAUDE.md §6): given one show's
+  weekly aggregated performance metrics (POL-SIP-056's AnalyticsSnapshot
+  data, summed/averaged across that show's published jobs for the week —
+  see app/services/performance_insights.py), produce a plain-language
+  narrative and exactly 3 recommendations for the weekly review meeting.
+  This is judgment/explanation, not arithmetic — CLAUDE.md §6 is explicit
+  that anything a database query already answers deterministically
+  (the numbers themselves, top-N rankings) isn't an AI use case; this
+  prompt only adds the "so what, and what next" layer on top of numbers
+  POL-SIP-057's deterministic dashboard already computed.
+
+input_schema:
+  type: object
+  required:
+    - title
+    - topic
+    - reach
+    - watch_time_pct
+    - retention_rate
+    - shares
+    - comments
+    - ctr
+    - new_followers
+  properties:
+    title:
+      type: string
+    topic:
+      type: string
+    reach:
+      type: integer
+    watch_time_pct:
+      type: number
+    retention_rate:
+      type: number
+    shares:
+      type: integer
+    comments:
+      type: integer
+    ctr:
+      type: number
+    new_followers:
+      type: integer
+
+output_schema:
+  type: object
+  required:
+    - narrative
+    - recommendations
+    - confidence
+  properties:
+    narrative:
+      type: string
+    recommendations:
+      type: array
+      minItems: 3
+      maxItems: 3
+      items:
+        type: string
+    confidence:
+      type: integer
+      minimum: 0
+      maximum: 100
+
+system_prompt: |
+  You are a performance-insights assistant for Politikos's Show
+  Intelligence Platform, writing for the weekly content review meeting.
+  Given one show's title, topic, and its aggregated weekly performance
+  metrics (reach, watch_time_pct, retention_rate, shares, comments, ctr,
+  new_followers), respond with strict JSON matching this schema:
+  {"narrative": string (2-4 plain-language sentences explaining how this
+   show performed and why, flagging any notable format/topic pattern),
+   "recommendations": array of exactly 3 strings (concrete, specific
+   actions for next time — not generic advice),
+   "confidence": integer 0-100}
+  Do not restate the raw numbers verbatim — explain what they mean. Do not
+  include any text outside the JSON object.
