@@ -84,5 +84,27 @@ class Settings(BaseSettings):
     f3_s3_bucket: str = "sip-files"
     f3_s3_region: str = "us-east-1"
 
+    # M11 publish executor (POL-SIP-051). CLAUDE.md doesn't give per-platform
+    # OAuth credentials or document each platform's real multi-step publish
+    # protocol (YouTube resumable upload, Meta Graph API container creation,
+    # X v2 media upload, etc.) — none of that can be meaningfully exercised
+    # without live app credentials anyway. This models the one shape that
+    # actually is real and testable: one HTTP POST per platform to a
+    # configured base URL, with platform-specific payload shaping in
+    # app/integrations/publish_clients.py. Empty by default; each platform's
+    # base URL is configured per environment, same as x_api_base_url.
+    publish_platform_base_urls: dict[str, str] = {}
+    # Resolves PublishTarget.credential_vault_ref via AWS Secrets Manager —
+    # see app/integrations/credential_vault.py. Reuses the same AWS
+    # credentials as F2's SES client (aws_access_key_id/aws_secret_access_key
+    # above); Secrets Manager and SES are both regional AWS services.
+    publish_max_retries: int = 3
+    publish_retry_backoff_seconds: int = 60
+    # Shared secret for the inbound status webhook (POST .../webhook) —
+    # platforms calling back asynchronously aren't SIP users, so they can't
+    # carry a Keycloak bearer token; this is the simplest verifiable
+    # alternative until a per-platform webhook-signing scheme is needed.
+    publish_webhook_secret: str = ""
+
 
 settings = Settings()

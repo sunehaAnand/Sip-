@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, Text
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,9 +31,13 @@ class PublishJob(Base, UUIDPrimaryKeyMixin):
       both rows would let job.platform and job.publish_target.platform
       drift out of sync; the target is the single source of truth.
 
-    This ticket builds the queue and its state machine only — actually
-    calling a platform's API to publish (and the retry/webhook handling
-    that goes with it) is POL-SIP-051, same split as 048/049 and 028/029.
+    POL-SIP-050 built the queue and its state machine only. POL-SIP-051
+    adds the columns the executor needs to actually run it: external_ref
+    (the platform's own ID for the published post, returned by its API or
+    a later status webhook call), retry_count (transient network/5xx
+    failures get retried — see app/services/publish_executor.py — this
+    just makes that visible), and last_error (the most recent failure
+    reason, for either a terminal failure or an in-progress retry).
     """
 
     __tablename__ = "publish_job"
@@ -58,3 +62,6 @@ class PublishJob(Base, UUIDPrimaryKeyMixin):
         nullable=False,
         default=PublishJobStatus.QUEUED,
     )
+    external_ref: Mapped[str | None] = mapped_column(String, nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
