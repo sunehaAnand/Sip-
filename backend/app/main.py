@@ -11,6 +11,7 @@ from app.api.v1.guests import router as guests_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
+from app.api.v1.qc_checklist import router as qc_checklist_router
 from app.api.v1.research_docs import router as research_docs_router
 from app.api.v1.scripts import router as scripts_router
 from app.api.v1.show_brief_equipment import router as show_brief_equipment_router
@@ -42,3 +43,4 @@ app.include_router(equipment_router, prefix="/api/v1")
 app.include_router(show_brief_equipment_router, prefix="/api/v1")
 app.include_router(go_no_go_router, prefix="/api/v1")
 app.include_router(edit_versions_router, prefix="/api/v1")
+app.include_router(qc_checklist_router, prefix="/api/v1")
