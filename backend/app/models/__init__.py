@@ -1,3 +1,4 @@
+from app.models.analytics_snapshot import AnalyticsSnapshot
 from app.models.broadcast_approval import BroadcastApproval, BroadcastApprovalStatus, BroadcastGate
 from app.models.content_classification import ContentClassification, Sentiment
 from app.models.content_item import ContentItem, FactCheckStatus
@@ -24,6 +25,7 @@ from app.models.trend_score import LongevityType, TrendScore
 from app.models.trend_score_history import TrendScoreHistory
 
 __all__ = [
+    "AnalyticsSnapshot",
     "ApprovalStage",
     "ApprovalStatus",
     "BroadcastApproval",
