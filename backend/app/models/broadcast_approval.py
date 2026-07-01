@@ -70,3 +70,7 @@ class BroadcastApproval(Base, UUIDPrimaryKeyMixin):
         nullable=False,
         default=BroadcastApprovalStatus.PENDING,
     )
+    # Set once by POL-SIP-049's escalation job when this gate has been the
+    # pipeline's actionable bottleneck for longer than the SLA threshold —
+    # prevents re-notifying every time the periodic check runs.
+    escalated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

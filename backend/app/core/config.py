@@ -60,6 +60,14 @@ class Settings(BaseSettings):
     whatsapp_template_id_crew_assigned: str = ""
     whatsapp_template_id_guest_confirmation_requested: str = ""
     whatsapp_template_id_script_ready: str = ""
+    whatsapp_template_id_broadcast_gate_submitted: str = ""
+    whatsapp_template_id_broadcast_gate_cleared: str = ""
+    whatsapp_template_id_broadcast_gate_rejected: str = ""
+    whatsapp_template_id_broadcast_gate_escalated: str = ""
+    # M10 broadcast gate escalation SLA (POL-SIP-049) — CLAUDE.md doesn't
+    # specify a number; 48h matches the runbook-stated escalation language
+    # ("escalation-after-48h") the ticket itself uses.
+    broadcast_gate_escalation_hours: int = 48
     # role -> contact directory. No real user/contact directory exists yet
     # (Keycloak issues tokens but we don't query its admin API for role
     # membership or contact info) — this static config is the stand-in until
