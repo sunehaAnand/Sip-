@@ -11,6 +11,7 @@ from app.models.go_no_go_check import GoNoGoCheck, GoNoGoItem, GoNoGoStatus
 from app.models.guest_profile import GuestProfile, OnCameraComfort
 from app.models.guest_question import GuestQuestion, QuestionCategory
 from app.models.intelligence_source import IntelligenceSource, SourceType
+from app.models.posting_decision import PostingDecision, PostingDecisionStatus, PostingJustification
 from app.models.publish_job import PublishJob, PublishJobStatus
 from app.models.publish_target import Platform, PublishTarget
 from app.models.qc_checklist import QCChecklist, QCChecklistItem, QCStatus
@@ -50,6 +51,9 @@ __all__ = [
     "LongevityType",
     "OnCameraComfort",
     "Platform",
+    "PostingDecision",
+    "PostingDecisionStatus",
+    "PostingJustification",
     "PublishJob",
     "PublishJobStatus",
     "PublishTarget",

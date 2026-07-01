@@ -12,6 +12,7 @@ from app.api.v1.guests import router as guests_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.api.v1.intelligence_sources import router as intelligence_sources_router
+from app.api.v1.posting_decisions import router as posting_decisions_router
 from app.api.v1.publish_jobs import router as publish_jobs_router
 from app.api.v1.publish_targets import router as publish_targets_router
 from app.api.v1.publish_webhook import router as publish_webhook_router
@@ -52,3 +53,4 @@ app.include_router(broadcast_approval_router, prefix="/api/v1")
 app.include_router(publish_targets_router, prefix="/api/v1")
 app.include_router(publish_jobs_router, prefix="/api/v1")
 app.include_router(publish_webhook_router, prefix="/api/v1")
+app.include_router(posting_decisions_router, prefix="/api/v1")
