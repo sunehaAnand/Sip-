@@ -1,5 +1,6 @@
 from app.models.analytics_snapshot import AnalyticsSnapshot
 from app.models.broadcast_approval import BroadcastApproval, BroadcastApprovalStatus, BroadcastGate
+from app.models.checklist import Checklist, ChecklistCompletion
 from app.models.content_classification import ContentClassification, Sentiment
 from app.models.content_item import ContentItem, FactCheckStatus
 from app.models.content_tag import ContentTag
@@ -22,6 +23,7 @@ from app.models.show_approval import ApprovalStage, ApprovalStatus, ShowApproval
 from app.models.show_brief import ShowBrief, ShowBriefStatus
 from app.models.show_format import ShowFormat
 from app.models.sop_document import SopDocument, SopLayer
+from app.models.training_video import TrainingVideo
 from app.models.trend_score import LongevityType, TrendScore
 from app.models.trend_score_history import TrendScoreHistory
 from app.models.weekly_analytics_report import WeeklyAnalyticsReport
@@ -33,6 +35,8 @@ __all__ = [
     "BroadcastApproval",
     "BroadcastApprovalStatus",
     "BroadcastGate",
+    "Checklist",
+    "ChecklistCompletion",
     "ContentClassification",
     "ContentItem",
     "ContentTag",
@@ -76,6 +80,7 @@ __all__ = [
     "SopDocument",
     "SopLayer",
     "SourceType",
+    "TrainingVideo",
     "TrendScore",
     "TrendScoreHistory",
     "WeeklyAnalyticsReport",

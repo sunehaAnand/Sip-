@@ -2,6 +2,8 @@ from fastapi import FastAPI
 
 from app.api.v1.analytics_snapshots import router as analytics_snapshots_router
 from app.api.v1.broadcast_approval import router as broadcast_approval_router
+from app.api.v1.checklists import router as checklists_router
+from app.api.v1.checklists import sop_router as sop_checklists_router
 from app.api.v1.content_items import router as content_items_router
 from app.api.v1.crew_assignments import router as crew_assignments_router
 from app.api.v1.edit_versions import router as edit_versions_router
@@ -26,6 +28,8 @@ from app.api.v1.show_brief_equipment import router as show_brief_equipment_route
 from app.api.v1.show_briefs import router as show_briefs_router
 from app.api.v1.show_formats import router as show_formats_router
 from app.api.v1.sop_documents import router as sop_documents_router
+from app.api.v1.training_videos import router as training_videos_router
+from app.api.v1.training_videos import sop_router as sop_training_videos_router
 from app.api.v1.weekly_analytics_reports import router as weekly_analytics_reports_router
 from app.core.config import settings
 from app.core.logging import configure_logging
@@ -64,3 +68,7 @@ app.include_router(weekly_analytics_reports_router, prefix="/api/v1")
 app.include_router(metabase_embed_router, prefix="/api/v1")
 app.include_router(performance_insights_router, prefix="/api/v1")
 app.include_router(sop_documents_router, prefix="/api/v1")
+app.include_router(sop_checklists_router, prefix="/api/v1")
+app.include_router(checklists_router, prefix="/api/v1")
+app.include_router(sop_training_videos_router, prefix="/api/v1")
+app.include_router(training_videos_router, prefix="/api/v1")
