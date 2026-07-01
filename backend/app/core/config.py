@@ -118,5 +118,20 @@ class Settings(BaseSettings):
     # than polling every published job forever.
     analytics_freshness_window_days: int = 30
 
+    # F8 Reporting (POL-SIP-058): Metabase static/signed embedding — the
+    # real, documented protocol (a short-lived HS256 JWT containing the
+    # dashboard ID and any locked params, appended to
+    # {site_url}/embed/dashboard/{token}). metabase_secret_key is the
+    # "Embedding secret key" configured in Metabase's admin settings, not
+    # something SIP generates.
+    metabase_site_url: str = "http://localhost:3001"
+    metabase_secret_key: str = ""
+    # The M13 performance-analytics dashboard's ID within Metabase —
+    # CLAUDE.md §5 names this as the one F8-embedded dashboard for SIP.
+    metabase_dashboard_id: int = 1
+    # Metabase's own docs recommend short-lived embed tokens; 10 minutes
+    # is their suggested default.
+    metabase_token_ttl_seconds: int = 600
+
 
 settings = Settings()
