@@ -13,6 +13,7 @@ celery_app = Celery(
         "app.workers.broadcast_escalation_task",
         "app.workers.publish_executor_task",
         "app.workers.analytics_ingestion_task",
+        "app.workers.weekly_analytics_task",
     ],
 )
 celery_app.conf.timezone = "Asia/Kolkata"
@@ -47,5 +48,11 @@ celery_app.conf.beat_schedule = {
     "ingest-analytics": {
         "task": "app.workers.analytics_ingestion_task.ingest_analytics_task",
         "schedule": crontab(hour=8, minute=0),
+    },
+    # POL-SIP-057: Monday morning, after the weekend's ingestion runs have
+    # had a chance to catch up — reports on the just-completed Mon-Sun week.
+    "generate-weekly-analytics-report": {
+        "task": "app.workers.weekly_analytics_task.generate_weekly_analytics_report_task",
+        "schedule": crontab(day_of_week=1, hour=8, minute=30),
     },
 }
