@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "dashboard": "డాష్‌బోర్డ్",
+    "intelligence": "ఇంటెలిజెన్స్",
+    "content": "కంటెంట్",
+    "production": "ప్రొడక్షన్",
+    "broadcast": "బ్రాడ్‌కాస్ట్",
+    "analytics": "అనలిటిక్స్",
+    "platform": "ప్లాట్‌ఫారమ్"
+  },
+  "dashboard": {
+    "title": "డాష్‌బోర్డ్",
+    "activeProductions": "క్రియాశీల నిర్మాణాలు",
+    "storageUsed": "నిల్వ వినియోగం",
+    "pipelineEfficiency": "పైప్‌లైన్ సామర్థ్యం",
+    "talentAllocation": "టాలెంట్ కేటాయింపు",
+    "productionOutput": "ప్రొడక్షన్ అవుట్‌పుట్ (Q3)",
+    "stageDistribution": "స్టేజ్ డిస్ట్రిబ్యూషన్",
+    "recentActivity": "ఇటీవలి కార్యకలాపాలు",
+    "intelligentInsights": "ఇంటెలిజెంట్ ఇన్‌సైట్స్",
+    "newShow": "+ కొత్త షో",
+    "aiAsk": "AI అడగు",
+    "weekly": "వారంవారీ",
+    "live": "లైవ్",
+    "allTypes": "అన్ని రకాలు",
+    "last7Days": "గత 7 రోజులు",
+    "pipeline": "పైప్‌లైన్"
+  },
+  "status": {
+    "rendering": "రెండరింగ్",
+    "complete": "పూర్తయింది",
+    "review": "సమీక్ష",
+    "overdue": "గడువు మించింది",
+    "draft": "డ్రాఫ్ట్",
+    "preProd": "ప్రీ-ప్రొడ్",
+    "postProd": "పోస్ట్-ప్రొడ్",
+    "broadcast": "బ్రాడ్‌కాస్ట్"
+  },
+  "insights": {
+    "applyFix": "పరిష్కారం వర్తింపు",
+    "dismiss": "విస్మరించు",
+    "genBrief": "బ్రీఫ్ రూపొందించు",
+    "view": "చూడు",
+    "reviewNow": "ఇప్పుడు సమీక్షించు",
+    "escalate": "పెంచు",
+    "assign": "నియమించు",
+    "skip": "దాటవేయి",
+    "reschedule": "పునర్వేళాపట్టిక"
+  },
+  "sla": {
+    "escalation": "SLA ఎస్కలేషన్"
+  }
+}

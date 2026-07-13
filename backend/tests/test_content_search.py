@@ -9,10 +9,12 @@ from app.models.intelligence_source import IntelligenceSource, SourceType
 _BASE_TIME = datetime(2026, 1, 1, tzinfo=UTC)
 
 
-async def _make_source(db_session, name: str = "Search Test Source") -> IntelligenceSource:
+async def _make_source(
+    db_session, name: str = "Search Test Source", *, source_type: SourceType = SourceType.RSS
+) -> IntelligenceSource:
     source = IntelligenceSource(
         name=name,
-        type=SourceType.RSS,
+        type=source_type,
         url="https://example.com/feed.xml",
         language="en",
         region="national",
@@ -208,4 +210,55 @@ async def test_cursor_pagination_traverses_all_items_without_duplicates(
 @pytest.mark.asyncio
 async def test_invalid_cursor_returns_400(async_client) -> None:
     resp = await async_client.get("/api/v1/content-items", params={"cursor": "not-valid-base64!!"})
+    assert resp.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_mix_sources_interleaves_across_types(async_client, db_session) -> None:
+    rss_source = await _make_source(db_session, name="RSS Source", source_type=SourceType.RSS)
+    news_source = await _make_source(
+        db_session, name="NewsAPI Source", source_type=SourceType.NEWS_API
+    )
+    # 5 fresh RSS items would fill a plain recency-ordered page of 4 on their
+    # own — the balanced mode must still surface the NewsAPI items.
+    for i in range(5):
+        await _make_item(
+            db_session,
+            rss_source,
+            external_id=f"rss-{i}",
+            title=f"RSS {i}",
+            body="rss body",
+            minutes_offset=i,
+        )
+    for i in range(2):
+        await _make_item(
+            db_session,
+            news_source,
+            external_id=f"news-{i}",
+            title=f"NewsAPI {i}",
+            body="news body",
+            minutes_offset=100 + i,  # much older than every RSS item
+        )
+    await db_session.commit()
+
+    resp = await async_client.get(
+        "/api/v1/content-items", params={"mix_sources": "true", "limit": 4}
+    )
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["next_cursor"] is None
+    source_types = [item["source_type"] for item in payload["items"]]
+    assert source_types.count("news_api") == 2
+    assert source_types.count("rss") == 2
+
+
+@pytest.mark.asyncio
+async def test_mix_sources_rejects_cursor_and_source_id(async_client, db_session) -> None:
+    source = await _make_source(db_session)
+    await db_session.commit()
+
+    resp = await async_client.get(
+        "/api/v1/content-items",
+        params={"mix_sources": "true", "source_id": str(source.id)},
+    )
     assert resp.status_code == 400

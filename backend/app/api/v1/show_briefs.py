@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import require_roles
@@ -28,6 +28,15 @@ _can_manage = require_roles("content_lead")
 # (CLAUDE.md's role table has no separate "management" role — executive_producer's
 # documented scope already spans editorial approval through broadcast sign-off).
 _can_view_or_act_on_approvals = require_roles("content_lead", "executive_producer")
+# Reading a brief (not acting on its approval) is needed well beyond M05/M06 —
+# M07-M09 (production_manager, anchor), guest coordination (guest_manager),
+# M01-M02/M07 (research_lead), M11-M12 (distribution_lead), and M13
+# (analytics_lead) all need to look up a brief per CLAUDE.md's role table,
+# even though only content_lead/executive_producer can act on its approval.
+_can_read_briefs = require_roles(
+    "content_lead", "executive_producer", "production_manager",
+    "research_lead", "anchor", "guest_manager", "distribution_lead", "analytics_lead",
+)
 
 _STAGE_ROLES: dict[ApprovalStage, str] = {
     ApprovalStage.CONTENT: "content_lead",
@@ -113,13 +122,12 @@ async def create_show_brief(
 async def list_show_briefs(
     status_filter: ShowBriefStatus | None = None,
     content_item_id: UUID | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
-    # executive_producer needs to see briefs awaiting their approval, not
-    # just content_lead (the brief's author).
-    _=Depends(_can_view_or_act_on_approvals),
+    _=Depends(_can_read_briefs),
 ) -> list[ShowBriefRead]:
     briefs = await service.list_show_briefs(
-        db, status=status_filter, content_item_id=content_item_id
+        db, status=status_filter, content_item_id=content_item_id, limit=limit
     )
     return [ShowBriefRead.model_validate(b) for b in briefs]
 
@@ -128,7 +136,7 @@ async def list_show_briefs(
 async def get_show_brief(
     brief_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_view_or_act_on_approvals),
+    _=Depends(_can_read_briefs),
 ) -> ShowBriefRead:
     brief = await service.get_show_brief(db, brief_id)
     if brief is None:
@@ -222,7 +230,7 @@ async def submit_show_brief(
 async def list_show_brief_approvals(
     brief_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_view_or_act_on_approvals),
+    _=Depends(_can_read_briefs),
 ) -> list[ShowApprovalRead]:
     brief = await service.get_show_brief(db, brief_id)
     if brief is None:

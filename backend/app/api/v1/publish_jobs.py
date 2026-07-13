@@ -17,6 +17,10 @@ router = APIRouter(prefix="/show-briefs/{brief_id}/publish-jobs", tags=["publish
 # distribution_lead owns M11-M12 per CLAUDE.md's role table; no
 # publish-job-specific role exists.
 _can_manage = require_roles("distribution_lead")
+# analytics_lead (M13) needs to read jobs to reach their analytics-snapshots
+# (nested under /publish-jobs/{job_id}/...) but has no business creating or
+# cancelling one.
+_can_read = require_roles("distribution_lead", "analytics_lead")
 
 
 async def _get_brief_or_404(db: AsyncSession, brief_id: UUID):
@@ -73,7 +77,7 @@ async def create_publish_job(
 async def list_publish_jobs(
     brief_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    _=Depends(_can_read),
 ) -> list[PublishJobRead]:
     await _get_brief_or_404(db, brief_id)
     jobs = await service.list_publish_jobs_for_brief(db, brief_id)
@@ -85,7 +89,7 @@ async def get_publish_job(
     brief_id: UUID,
     job_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    _=Depends(_can_read),
 ) -> PublishJobRead:
     await _get_brief_or_404(db, brief_id)
     job = await _get_job_or_404(db, brief_id, job_id)

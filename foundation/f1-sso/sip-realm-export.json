@@ -40,6 +40,31 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "sip-frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/api/auth/callback/keycloak"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-sip-backend",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "sip-backend",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
     }
   ],
   "users": [
@@ -75,6 +100,105 @@
       "requiredActions": [],
       "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
       "realmRoles": ["legal_team"]
+    },
+    {
+      "username": "test-research-lead",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "ResearchLead",
+      "email": "research-lead@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["research_lead"]
+    },
+    {
+      "username": "test-executive-producer",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "ExecutiveProducer",
+      "email": "executive-producer@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["executive_producer"]
+    },
+    {
+      "username": "test-production-manager",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "ProductionManager",
+      "email": "production-manager@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["production_manager"]
+    },
+    {
+      "username": "test-distribution-lead",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "DistributionLead",
+      "email": "distribution-lead@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["distribution_lead"]
+    },
+    {
+      "username": "test-analytics-lead",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "AnalyticsLead",
+      "email": "analytics-lead@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["analytics_lead"]
+    },
+    {
+      "username": "test-editor",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "Editor",
+      "email": "editor@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["editor"]
+    },
+    {
+      "username": "test-anchor",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "Anchor",
+      "email": "anchor@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["anchor"]
+    },
+    {
+      "username": "test-guest-manager",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "GuestManager",
+      "email": "guest-manager@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["guest_manager"]
+    },
+    {
+      "username": "test-trainer",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "Trainer",
+      "email": "trainer@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Test1234!", "temporary": false }],
+      "realmRoles": ["trainer"]
     }
   ]
 }

@@ -12,11 +12,17 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "python-jose[cryptography]>=3.3",
-    "opentelemetry-sdk>=1.25",
-    "opentelemetry-instrumentation-fastapi>=0.46b0",
-    "opentelemetry-instrumentation-sqlalchemy>=0.46b0",
-    "opentelemetry-instrumentation-httpx>=0.46b0",
-    "opentelemetry-exporter-otlp>=1.25",
+    # Floor raised to 0.64b0/1.43 (from 0.46b0/1.25): older
+    # opentelemetry-instrumentation-fastapi crashes on any request whose
+    # method doesn't match a declared route (e.g. CORS preflight OPTIONS)
+    # against FastAPI's newer `_IncludedRouter` internals — see the
+    # AttributeError this produced when the frontend started sending real
+    # preflight requests. 0.64b0 fixes route-detail extraction for that case.
+    "opentelemetry-sdk>=1.43",
+    "opentelemetry-instrumentation-fastapi>=0.64b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.64b0",
+    "opentelemetry-instrumentation-httpx>=0.64b0",
+    "opentelemetry-exporter-otlp>=1.43",
     "httpx>=0.27",
     "feedparser>=6.0",
     "pyyaml>=6.0",

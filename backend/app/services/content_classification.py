@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,6 +11,16 @@ from app.models.intelligence_source import SourceType
 from app.services.keyword_extraction import extract_keywords
 
 PROMPT_ID = "sip.content_classify_v1"
+
+
+async def get_classification(
+    db: AsyncSession, content_item_id: UUID
+) -> ContentClassification | None:
+    return await db.scalar(
+        select(ContentClassification).where(
+            ContentClassification.content_item_id == content_item_id
+        )
+    )
 
 
 async def classify_content_item(

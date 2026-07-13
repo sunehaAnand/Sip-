@@ -14,6 +14,7 @@ celery_app = Celery(
         "app.workers.publish_executor_task",
         "app.workers.analytics_ingestion_task",
         "app.workers.weekly_analytics_task",
+        "app.workers.content_ingestion_task",
     ],
 )
 celery_app.conf.timezone = "Asia/Kolkata"
@@ -54,5 +55,21 @@ celery_app.conf.beat_schedule = {
     "generate-weekly-analytics-report": {
         "task": "app.workers.weekly_analytics_task.generate_weekly_analytics_report_task",
         "schedule": crontab(day_of_week=1, hour=8, minute=30),
+    },
+    # M01 auto-fetch, requested directly (not a ticket default): RSS/NewsAPI
+    # every 2h since both are reliable, key-having adapters today. X every
+    # 15min matches its "near real-time" framing on the Data Bank UI, even
+    # though it no-ops until SIP_X_API_BEARER_TOKEN is set.
+    "ingest-rss-sources": {
+        "task": "app.workers.content_ingestion_task.ingest_all_rss_task",
+        "schedule": crontab(minute=0, hour="*/2"),
+    },
+    "ingest-news-api-sources": {
+        "task": "app.workers.content_ingestion_task.ingest_all_news_api_task",
+        "schedule": crontab(minute=0, hour="*/2"),
+    },
+    "ingest-x-sources": {
+        "task": "app.workers.content_ingestion_task.ingest_all_x_task",
+        "schedule": crontab(minute="*/15"),
     },
 }

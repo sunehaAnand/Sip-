@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     app_name: str = "sip-backend"
     environment: str = "local"
 
+    # CORS: the Next.js dev server runs on localhost:3000 and calls this API
+    # directly from the browser with a Keycloak bearer token attached, so it
+    # needs to be an allowed origin (credentials=True is required for the
+    # Authorization header to be readable cross-origin).
+    frontend_origins: list[str] = ["http://localhost:3000"]
+
     # Postgres always runs as the "sip-db" service in docker-compose.yml. Host
     # app connects via the port mapped to localhost; never point this at a
     # local Postgres install.

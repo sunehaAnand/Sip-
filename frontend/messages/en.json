@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "intelligence": "Intelligence",
+    "content": "Content",
+    "production": "Production",
+    "broadcast": "Broadcast",
+    "analytics": "Analytics",
+    "platform": "Platform"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "activeProductions": "Active Productions",
+    "storageUsed": "Storage Used",
+    "pipelineEfficiency": "Pipeline Efficiency",
+    "talentAllocation": "Talent Allocation",
+    "productionOutput": "Production Output (Q3)",
+    "stageDistribution": "Stage Distribution",
+    "recentActivity": "Recent Activity",
+    "intelligentInsights": "Intelligent Insights",
+    "newShow": "+ New Show",
+    "aiAsk": "AI Ask",
+    "weekly": "Weekly",
+    "live": "Live",
+    "allTypes": "All Types",
+    "last7Days": "Last 7 days",
+    "onTrack": "on-track",
+    "atRisk": "at-risk",
+    "available": "available",
+    "onLeave": "on leave",
+    "target": "Target",
+    "bottlenecks": "bottlenecks",
+    "totalCapacity": "total",
+    "free": "free",
+    "thisWeek": "this week",
+    "pipeline": "PIPELINE"
+  },
+  "status": {
+    "rendering": "RENDERING",
+    "complete": "COMPLETE",
+    "review": "REVIEW",
+    "overdue": "OVERDUE",
+    "draft": "DRAFT",
+    "preProd": "PRE-PROD",
+    "postProd": "POST-PROD",
+    "broadcast": "BROADCAST"
+  },
+  "insights": {
+    "applyFix": "Apply Fix",
+    "dismiss": "Dismiss",
+    "genBrief": "Gen. Brief",
+    "view": "View",
+    "reviewNow": "Review Now",
+    "escalate": "Escalate",
+    "assign": "Assign",
+    "skip": "Skip",
+    "reschedule": "Reschedule"
+  },
+  "sla": {
+    "escalation": "SLA ESCALATION"
+  }
+}

@@ -20,6 +20,9 @@ router = APIRouter(prefix="/publish-targets", tags=["publish-targets"])
 # distribution_lead owns M11-M12 per CLAUDE.md's role table; no
 # publish-target-specific role exists.
 _can_manage = require_roles("distribution_lead")
+# analytics_lead (M13) needs to resolve target name/platform for the
+# analytics it reads, but has no business creating/editing/deleting one.
+_can_read = require_roles("distribution_lead", "analytics_lead")
 
 
 async def _get_target_or_404(db: AsyncSession, target_id: UUID):
@@ -57,7 +60,7 @@ async def create_publish_target(
 @router.get("", response_model=list[PublishTargetRead])
 async def list_publish_targets(
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    _=Depends(_can_read),
 ) -> list[PublishTargetRead]:
     targets = await service.list_publish_targets(db)
     return [PublishTargetRead.model_validate(t) for t in targets]
@@ -67,7 +70,7 @@ async def list_publish_targets(
 async def get_publish_target(
     target_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _=Depends(_can_manage),
+    _=Depends(_can_read),
 ) -> PublishTargetRead:
     target = await _get_target_or_404(db, target_id)
     return PublishTargetRead.model_validate(target)

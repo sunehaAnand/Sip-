@@ -16,8 +16,17 @@ async def list_show_briefs(
     *,
     status: ShowBriefStatus | None = None,
     content_item_id: UUID | None = None,
+    limit: int = 100,
 ) -> list[ShowBrief]:
-    stmt = select(ShowBrief).order_by(ShowBrief.created_at.desc())
+    # No cursor pagination here (unlike content_items) — a flat limit is
+    # enough to stop an unbounded fetch from shipping tens of thousands of
+    # rows to the client; add cursor support if callers need to page through
+    # more than `limit` results.
+    stmt = (
+        select(ShowBrief)
+        .order_by(ShowBrief.created_at.desc())
+        .limit(limit)
+    )
     if status is not None:
         stmt = stmt.where(ShowBrief.status == status)
     if content_item_id is not None:

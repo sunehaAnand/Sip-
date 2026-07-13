@@ -17,10 +17,12 @@ from app.services.trend_dashboard import (
 _NOW = datetime(2026, 5, 1, 12, tzinfo=UTC)
 
 
-async def _make_source(db_session) -> IntelligenceSource:
+async def _make_source(
+    db_session, *, source_type: SourceType = SourceType.RSS
+) -> IntelligenceSource:
     source = IntelligenceSource(
         name="Trend Dashboard Test Source",
-        type=SourceType.RSS,
+        type=source_type,
         url="https://example.com/feed.xml",
         language="en",
         region="national",
@@ -113,6 +115,25 @@ async def test_get_top_topics_ranks_by_decayed_score_and_groups_by_topic(db_sess
     assert [t["topic"] for t in top_topics].index(topic_a) < [
         t["topic"] for t in top_topics
     ].index(topic_b)
+
+
+@pytest.mark.asyncio
+async def test_get_top_topics_reports_source_type_breakdown(db_session) -> None:
+    rss_source = await _make_source(db_session, source_type=SourceType.RSS)
+    news_source = await _make_source(db_session, source_type=SourceType.NEWS_API)
+    topic = f"Mixed Topic {uuid.uuid4()}"
+
+    await _make_scored_item(db_session, rss_source, topic=topic, composite_score=80, scored_at=_NOW)
+    await _make_scored_item(db_session, rss_source, topic=topic, composite_score=70, scored_at=_NOW)
+    await _make_scored_item(
+        db_session, news_source, topic=topic, composite_score=60, scored_at=_NOW
+    )
+    await db_session.commit()
+
+    top_topics = await get_top_topics(db_session, _NOW, n=20)
+    by_topic = {entry["topic"]: entry for entry in top_topics}
+
+    assert by_topic[topic]["source_type_counts"] == {"rss": 2, "news_api": 1}
 
 
 @pytest.mark.asyncio
